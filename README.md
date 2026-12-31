@@ -1,33 +1,19 @@
 # Reading Atlas
 
-Ludovica’s interactive reading archive. The website runs directly from `docs/` and requires no build step.
+[Explore Reading Atlas](https://ludovicaciasullo.github.io/reading-atlas/)
 
-## Publish with GitHub Pages
+My personal library and reading history, with maps of author affiliations and literary settings, filters for themes and moods, and curated spotlights.
 
-Create an empty GitHub repository called `reading-atlas`. This package includes the full published catalog, reading history, reviews, ownership information and cover images. Choose public visibility only if you want those files to be public.
+## Explore the collection
 
-With GitHub Desktop, choose **File → Add local repository** and select the extracted folder. If it has no Git history, follow the prompt to create a repository in that folder. Commit all files, then publish to your account. If using GitHub Desktop’s **Publish repository** button, let it create the remote repository instead of creating one first.
+The site opens on books I’ve read. Choose **All books** under **Collection** to include unread titles, or browse the physical and digital libraries separately. Select a book to see its record.
 
-Alternatively, from the extracted folder, use Git with an empty remote repository. Replace YOUR-USERNAME with your account name.
+## Save and move your own edits
 
-```sh
-git init -b main
-git add .
-git commit -m "Publish Reading Atlas"
-git remote add origin https://github.com/YOUR-USERNAME/reading-atlas.git
-git push -u origin main
-```
+Edits stay in the browser where you made them. They do not change this repository. To move edits from another device or the previous website, open **Data & edits → Backup JSON** there. Then choose **Data & edits → Import CSV / JSON** here. Back up any existing changes on the destination first. Keep personal backups outside the public repository.
 
-In **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, and save. The project URL is normally https://YOUR-USERNAME.github.io/reading-atlas/. GitHub will publish later changes pushed to that folder.
+## Run locally
 
-## Carry over personal edits
+From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/docs/. The browser fetches the catalog over HTTP.
 
-The starting catalog contains 3,548 books from the published version 54. Browser edits are local to the device, browser and website origin. On the previous site, use **Data & edits → Backup JSON** in the browser where you made your edits. On the new site, use **Data & edits → Import CSV / JSON** and select that backup. Do this before making new edits. Back up any existing changes on the destination first. Keep backup files outside the repository.
-
-## Preview locally
-
-From the root, run `python -m http.server 8000 --bind 127.0.0.1` and open http://127.0.0.1:8000/docs/. The app fetches JSON over HTTP.
-
-## Catalog structure
-
-The initial records come from books.json, atlas-enrichment.js, digital.js and ebooks.js. Other scripts add places, themes, cover references and metadata corrections. Keep script order and stable book IDs when making changes. The map, fonts and bundled cover art use relative paths. A browser edit does not commit to GitHub.
+GitHub Pages publishes the docs folder on main. The site uses plain HTML, CSS and JavaScript with no build step. Keep book IDs stable and preserve the script order in index.html when updating the catalog.
