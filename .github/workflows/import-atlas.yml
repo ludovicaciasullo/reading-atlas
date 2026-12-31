@@ -1,0 +1,29 @@
+name: Import Reading Atlas
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-atlas.yml']
+permissions:
+  contents: write
+jobs:
+  unpack:
+    if: github.repository == 'ludovicaciasullo/reading-atlas'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract the original catalog
+        run: |
+          set -euo pipefail
+          test ! -e docs
+          cat atlas.tar.gz.a{a,b,c,d} > /tmp/atlas.tar.gz
+          echo '08d68b279b6a47d25765c059c13213b838017c48926169d524e8485e9cdf3765  /tmp/atlas.tar.gz' | sha256sum -c -
+          tar -xzf /tmp/atlas.tar.gz
+          test -f docs/index.html
+          test -f docs/books.json
+          test "$(find docs/covers -type f | wc -l)" -eq 3393
+          git rm atlas.tar.gz.a{a,b,c,d}
+          git add docs .gitignore
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Extract Reading Atlas into the GitHub Pages docs folder'
+          git push origin HEAD:main
