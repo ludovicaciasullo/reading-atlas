@@ -8,9 +8,13 @@ My personal library and reading history, with maps of author affiliations and li
 
 The site opens on books I’ve read. Choose **All books** under **Collection** to include unread titles, or browse the physical and digital libraries separately. Select a book to see its record.
 
-## Save and move your own edits
+## Editing
 
-Edits stay in the browser where you made them. They do not change this repository. To move edits from another device or the previous website, open **Data & edits → Backup JSON** there. Then choose **Data & edits → Import CSV / JSON** here. Back up any existing changes on the destination first. Keep personal backups outside the public repository.
+Open the site, choose **Owner sign-in** at the bottom and paste a GitHub fine-grained key that has access to this repository only, with **Contents: Read and write**. Never put a key in these files.
+
+Open any book, change it and choose **Save changes**. The change is committed to `docs/edits.json`, so it is permanent, public and visible on every device. The public site catches up in a minute or two.
+
+`docs/edits.json` holds only the fields that differ from the catalog, grouped by book ID. The catalog files stay as they are.
 
 ## Run locally
 

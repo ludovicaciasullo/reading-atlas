@@ -116,7 +116,8 @@ function saveInventory(b){
  if(copies.some(c=>!c.location||!c.title)){alert('Enter a title and location for each copy.');return false}
  const status=$('edit-readingStatus').value;
  if(status==='Unread'&&$('edit-date').value){alert('Clear the date read before marking this book unread.');return false}
- b.digitalFormat=qa('#digitalFormats input:checked').map(el=>el.value).join(' + ');
+ const formats=qa('#digitalFormats input:checked').map(el=>el.value);
+ if(formats.join()!==fileFormats.filter(f=>formatsOf(b).includes(f)).join())b.digitalFormat=formats.join(' + ');
  b.copies=copies;b.readingStatus=status;
  b.readCount=hasRead(b)?Math.max(1,b.readCount||0):0;
  return true;
