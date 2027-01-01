@@ -379,7 +379,7 @@ function authorMap(arr,counts){
  const shown=rows.slice(0,12),filter=$('country').value;
  return '<section class="card full places author-map"><h2>Author geography</h2><p class="desc">Choose a country to zoom in and see the books by its authors.</p><div class="place-tools">'+trail+zoomTools()+
  placeMap(mapped,[],rows)+placeStrip(rows)+'<div class="place-tools"><select id="placeChoice" aria-label="Author country"><option value="">All countries</option>'+countries.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' · '+totals.get(k)+'</option>').join('')+'</select>'+
- (placePick&&placePick!==filter?'<button class="small outline" data-map-country="'+esc(placePick)+'">Filter atlas by '+esc(placePick)+'</button>':'')+
+ (placePick&&placePick!==filter?'<button class="small outline" data-map-country="'+esc(placePick)+'">Filter everything by '+esc(placePick)+'</button>':'')+
  (filter?'<button class="small outline" data-map-country="'+esc(filter)+'">Clear country filter</button>':'')+'</div></section>'+
  (placePick?'<div class="author-results"><div class="place-tools"><h2>'+esc(placePick)+' · '+rows.length+'</h2></div><div class="place-list">'+shown.map(b=>'<button data-book="'+esc(b.id)+'"><span>'+esc(b.countries.join(' · '))+'</span><strong>'+esc(b.title)+'</strong>'+esc(b.author)+'</button>').join('')+'</div>'+
  (rows.length>shown.length?'<button class="small outline" data-go="'+esc(placePick)+'">Show all '+rows.length+' books</button>':'')+'</div>':'');

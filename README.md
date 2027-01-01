@@ -1,6 +1,6 @@
-# Reading Atlas
+# Reading diary
 
-[Explore Reading Atlas](https://ludovicaciasullo.github.io/reading-atlas/)
+[Explore the reading diary](https://ludovicaciasullo.github.io/reading-atlas/)
 
 My personal library and reading history, with maps of author affiliations and literary settings, filters for themes and moods, and curated spotlights.
 

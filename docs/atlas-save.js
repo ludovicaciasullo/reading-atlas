@@ -55,7 +55,7 @@ async function gh(path,opt={},key=token){
  let r;
  try{r=await fetch(API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+key,'X-GitHub-Api-Version':'2022-11-28'}})}
  catch{throw Object.assign(Error('GitHub could not be reached. Check the connection.'),{status:0})}
- if(!r.ok)throw Object.assign(Error({401:'GitHub did not accept this key. It may have expired; sign in again with a new one.',403:'This key cannot save here. It needs “Contents: Read and write” for the reading-atlas repository.',404:'GitHub cannot find the atlas with this key. Check that the key covers the reading-atlas repository.',409:'Another save happened at the same moment.'}[r.status]||'GitHub answered with error '+r.status+'.'),{status:r.status});
+ if(!r.ok)throw Object.assign(Error({401:'GitHub did not accept this key. It may have expired; sign in again with a new one.',403:'This key cannot save here. It needs “Contents: Read and write” for the reading-atlas repository.',404:'GitHub cannot find the diary with this key. Check that the key covers the reading-atlas repository.',409:'Another save happened at the same moment.'}[r.status]||'GitHub answered with error '+r.status+'.'),{status:r.status});
  return r.json();
 }
 async function pullEdits(key){
@@ -99,10 +99,10 @@ function newBook(){
  openEditor(id,normalize({id,title:'',author:'',readingStatus:'Read',readCount:1,date:today,copies:[],places:[],themes:[],moods:[],source:'Added on the site'}));
 }
 async function removeBook(){
- const b=editBase;if(!b||saving||!confirm('Remove “'+b.title+'” from the atlas?'))return;
+ const b=editBase;if(!b||saving||!confirm('Remove “'+b.title+'” from the diary?'))return;
  if(!token)return signIn(removeBook);
  saving=$('removeBook').disabled=true;say('editMsg','Removing…');
- try{await commitEdits('Remove: '+b.title,{[b.id]:null});filterOptions();render();$('editor').close();toast('Removed from the atlas.')}
+ try{await commitEdits('Remove: '+b.title,{[b.id]:null});filterOptions();render();$('editor').close();toast('Removed from the diary.')}
  catch(e){say('editMsg','Not removed: '+e.message,1)}
  finally{saving=$('removeBook').disabled=false}
 }
