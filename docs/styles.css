@@ -362,8 +362,8 @@ dialog label.owner-local[hidden]{display:none}
  header{flex-wrap:wrap;row-gap:6px}
  header nav{order:3;flex:1 0 100%}
 }
-#literaryMap.wide .geo-pin circle{r:3.3;stroke-width:1}
-#literaryMap.wide .geo-pin:is(.lit,:hover,:focus) circle{r:5.5;stroke-width:2}
+#literaryMap.no-dots .geo-pin :is(circle,path){display:none}
+#literaryMap .geo-pin.quiet.named :is(rect,text){visibility:visible}
 .author-results{grid-column:1/-1}
 .author-results>button{margin-top:18px}
 .author-map #placeChoice{width:auto;min-width:min(100%,260px)}

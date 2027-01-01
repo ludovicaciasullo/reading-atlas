@@ -457,7 +457,7 @@ function mapCamera(svg){
   placeView=v;svg.setAttribute('viewBox',v.join(' '));
   for(const [el,a,b] of dots)el.setAttribute('transform','translate('+a+' '+b+') scale('+s+') translate('+(-a)+' '+(-b)+')');
   const used=pins.filter(p=>!p.el.classList.contains("context-state")).map(p=>[(p.x-x)/s,(p.y-y)/s,15]);
-  const wide=tab==='world'&&!placePick&&w>500;svg.classList.toggle('wide',wide);
+  const wide=tab==='world'&&!placePick&&w>500;svg.classList.toggle('no-dots',tab==='world');
   let shown=0;
   for(const p of pins){
    const a=(p.x-x)/s,b=(p.y-y)/s;
@@ -556,6 +556,11 @@ function mapCamera(svg){
  for(const {el} of pins){
   const raise=()=>{if(el.classList.contains('quiet')&&el.nextSibling)el.parentNode.append(el)};
   el.addEventListener('mouseenter',raise);
+ }
+ if(tab==='world')for(const shape of svg.querySelectorAll('.map-country.represented')){
+  const pin=pins.find(p=>p.el.dataset.go===shape.dataset.go)?.el;if(!pin)continue;
+  shape.onmouseenter=()=>{pin.parentNode.append(pin);pin.classList.add('named')};
+  shape.onmouseleave=()=>pin.classList.remove('named');
  }
  paint(placeView);
 }
