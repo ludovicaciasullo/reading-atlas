@@ -323,7 +323,11 @@ function placeMap(mapped,labels,region){
    spots.set(key,[key,[0,1].map(i=>pts.reduce((a,p)=>a+p[i],0)/pts.length)])}
   }
  }
- const dots=Array.from(spots.values(),([k,[cx,cy]])=>'<circle class="story-dot '+(country&&country!==k?'context-dot':'')+'" data-go="'+esc(k)+'" data-spot="'+esc(k)+'" cx="'+cx+'" cy="'+cy+'" r="3.3"><title>'+esc(k)+' · '+byCountry.get(k)+'</title></circle>').join('');
+ const authorPins=tab==='world'?Array.from(spots.values(),([k,[a,b]])=>{
+  const num=byCountry.get(k),label=k+' '+num,w=label.length*10+24,v=b-28;
+  return '<g role="button" tabindex="0" data-go="'+esc(k)+'" class="geo-pin" data-count="'+num+'" aria-label="'+esc(k)+' · '+num+'"><path d="M'+a+','+b+'L'+a+','+v+'" pointer-events="none"/><circle cx="'+a+'" cy="'+b+'" r="5" fill="#b21d31" stroke="white" stroke-width="1.6"/><rect x="'+(a-w/2)+'" y="'+(v-14)+'" width="'+w+'" height="29" rx="2"/><text x="'+a+'" y="'+(v+5)+'" text-anchor="middle" font-size="16">'+esc(label)+'</text></g>';
+ }).join(''):'';
+ const dots=tab==='world'?'':Array.from(spots.values(),([k,[cx,cy]])=>'<circle class="story-dot '+(country&&country!==k?'context-dot':'')+'" data-go="'+esc(k)+'" data-spot="'+esc(k)+'" cx="'+cx+'" cy="'+cy+'" r="3.3"><title>'+esc(k)+' · '+byCountry.get(k)+'</title></circle>').join('');
  const nearby=state?mappedStates(mapped).filter(k=>k!==placePick&&Math.hypot(stateCenters[k][0]-stateCenters[placePick][0],stateCenters[k][1]-stateCenters[placePick][1])<=14):[];
  const pins=stations.filter(n=>usa||centers[n]).concat(nearby).map(n=>{
  const context=nearby.includes(n),isState=usa||context;
@@ -334,15 +338,15 @@ function placeMap(mapped,labels,region){
  const u=a,v=b-28;const name=isState?stateNames[n]:n;
  return '<g role="button" tabindex="0" '+(isState?'data-go':'data-local')+'="'+esc(n)+'" class="geo-pin '+(context?'context-state':'')+'" data-count="'+num+'" aria-label="'+esc(name)+' · '+num+'"><title>'+esc(name)+' · '+num+'</title><path d="M'+a+','+b+'L'+u+','+v+'" stroke="#855d47" pointer-events="none"/><circle cx="'+a+'" cy="'+b+'" r="5" fill="#b21d31" stroke="white" stroke-width="1.6"/><rect x="'+(u-w/2)+'" y="'+(v-h/2)+'" width="'+w+'" height="'+h+'" rx="2" fill="'+(num?'#a34020':'#faf8ef')+'"/><text x="'+u+'" y="'+(v+5)+'" text-anchor="middle" font-size="16" fill="'+(num?'white':'#535b50')+'">'+esc(n)+'</text></g>'
  }).join('');
- return '<div class="map-frame"><svg id="literaryMap" tabindex="0" viewBox="'+placeView.join(' ')+'" aria-label="'+(tab==='world'?'Books by author country':'Books by place')+'"  role="group">'+atlasMapShapes.map(([k,d])=>shape(k,d,false)).join('')+Object.entries(placePoints).filter(([k])=>byCountry.has(k)).map(([k,d])=>shape(k,d,true)).join('')+dots+'<g transform="translate('+view[0]+' '+view[1]+') scale('+unit+')">'+pins+'</g></svg></div>';
+ return '<div class="map-frame"><svg id="literaryMap" tabindex="0" viewBox="'+placeView.join(' ')+'" aria-label="'+(tab==='world'?'Books by author country':'Books by place')+'"  role="group">'+atlasMapShapes.map(([k,d])=>shape(k,d,false)).join('')+Object.entries(placePoints).filter(([k])=>byCountry.has(k)).map(([k,d])=>shape(k,d,true)).join('')+dots+'<g transform="translate('+view[0]+' '+view[1]+') scale('+unit+')">'+pins+authorPins+'</g></svg></div>';
 }
 function placeStrip(rows){
  if(!rows.length)return '';
  return '<div class="place-strip"><button aria-label="Previous book" data-shift="-1">‹</button><div id="placeTrack">'+rows.map((b,i)=>{
  const loc=b.places.find(([k,n])=>mapLocality(k,n)===localPick&&localPick&&k===placePick)||b.places.find(([k])=>k===placePick||placeCountry(k)===placePick)||b.places[0];
  const [k,n]=loc;
- const caption=tab==='world'&&!placePick?b.countries.join(' · '):[n,stateNames[k]||k].filter(Boolean).join(', ');
- return '<button class="place-story" data-book="'+esc(b.id)+'" data-area="'+esc(placeCountry(k))+'" data-marker="'+esc(placePick==='United States'?k:mapLocality(k,n))+'">'+coverMarkup(b,i)+'<span><small>'+esc(caption)+'</small><strong>'+esc(b.title)+'</strong>'+esc(b.author)+'</span></button>'
+ const caption=tab==='world'?b.countries.join(' · '):[n,stateNames[k]||k].filter(Boolean).join(', ');
+ return '<button class="place-story" data-book="'+esc(b.id)+'" data-area="'+esc(placeCountry(k))+'" data-marker="'+esc(tab==='world'||placePick==='United States'?k:mapLocality(k,n))+'">'+coverMarkup(b,i)+'<span><small>'+esc(caption)+'</small><strong>'+esc(b.title)+'</strong>'+esc(b.author)+'</span></button>'
  }).join('')+'</div><button aria-label="Next book" data-shift="1">›</button></div>';
 }
 function wireStrip(){
@@ -370,13 +374,15 @@ function authorMap(arr,counts){
  const countries=counts.map(([k])=>k).filter(k=>k!=='Unknown').sort();
  if(placePick&&!countries.includes(placePick)){placePick='';placeView=[0,-34,1000,500]}
  const rows=placePick?mapped.filter(b=>b.countries.includes(placePick)):mapped;
- const trail='<button class="small outline" data-go="">World</button>'+(placePick?'<button class="small outline" data-go="'+esc(placePick)+'">'+esc(placePick)+' · '+rows.length+'</button>':'');
- const presets='<select id="authorRegion" aria-label="Zoom to region"><option value="" disabled selected>Zoom to region</option>'+Object.entries(mapRegionNames).map(([k,v])=>'<option value="'+k+'">'+esc(v)+'</option>').join('')+'</select>';
- return '<section class="card full places author-map"><h2>Author geography</h2><p class="desc">Choose a country to explore books by authors associated with it.</p><div class="place-tools">'+trail+presets+zoomTools()+
- placeMap(mapped,[],rows)+placeStrip(rows)+'<div class="place-tools"><select id="placeChoice" aria-label="Author country">'+selectOpts(countries,'All countries')+'</select>'+
- (placePick&&placePick!==$('country').value?'<button class="small outline" data-map-country="'+esc(placePick)+'">Filter atlas by '+esc(placePick)+'</button>':'')+
- ($('country').value?'<button class="small outline" data-map-country="'+esc($('country').value)+'">Clear country filter</button>':'')+
- '<span class="muted">Natural Earth</span></div><details class="map-list"><summary>All affiliations · '+counts.length+'</summary><div class="map-country-list">'+counts.map(([k,n])=>'<button class="outline small" data-map-country="'+esc(k)+'">'+esc(k)+' <strong>'+n+'</strong></button>').join('')+'</div></details></section>';
+ const totals=new Map(counts);
+ const trail='<button class="small outline" data-go="">World</button>'+(placePick?'<button class="small outline" data-go="'+esc(placePick)+'" title="List these books">'+esc(placePick)+' · '+rows.length+'</button>':'');
+ const shown=rows.slice(0,12),filter=$('country').value;
+ return '<section class="card full places author-map"><h2>Author geography</h2><p class="desc">Choose a country to zoom in and see the books by its authors.</p><div class="place-tools">'+trail+zoomTools()+
+ placeMap(mapped,[],rows)+placeStrip(rows)+'<div class="place-tools"><select id="placeChoice" aria-label="Author country"><option value="">All countries</option>'+countries.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' · '+totals.get(k)+'</option>').join('')+'</select>'+
+ (placePick&&placePick!==filter?'<button class="small outline" data-map-country="'+esc(placePick)+'">Filter atlas by '+esc(placePick)+'</button>':'')+
+ (filter?'<button class="small outline" data-map-country="'+esc(filter)+'">Clear country filter</button>':'')+'</div></section>'+
+ (placePick?'<div class="author-results"><div class="place-tools"><h2>'+esc(placePick)+' · '+rows.length+'</h2></div><div class="place-list">'+shown.map(b=>'<button data-book="'+esc(b.id)+'"><span>'+esc(b.countries.join(' · '))+'</span><strong>'+esc(b.title)+'</strong>'+esc(b.author)+'</button>').join('')+'</div>'+
+ (rows.length>shown.length?'<button class="small outline" data-go="'+esc(placePick)+'">Show all '+rows.length+' books</button>':'')+'</div>':'');
 }
 function placesPage(arr){
  const mapped=arr.filter(b=>b.places.length),state=stateNames[placePick],country=placeCountry(placePick);
@@ -419,9 +425,11 @@ function choosePlace(k,n=''){
  if(next)$('literaryMap').fitRegion(next);
 }
 function selectPlace(k,n=''){
+ const again=k===placePick;
  choosePlace(k,n);
  if(tab==='world'){
-  if(!k)return;
+  // The first click zooms in; choosing the same country again lists its books.
+  if(!k||!again)return;
   const matches=filtered.filter(b=>b.countries.includes(k));
   if(matches.length===1)return openEditor(matches[0].id);
   if(matches.length)showBookList(k,matches);
@@ -442,12 +450,14 @@ function mapCamera(svg){
   const circle=el.querySelector('circle'),rect=el.querySelector('rect');
   return {el,rect,text:el.querySelector('text'),line:el.querySelector('path'),x:+circle.getAttribute('cx'),y:+circle.getAttribute('cy'),w:+rect.getAttribute('width'),h:+rect.getAttribute('height')};
  });
- pins.sort((a,b)=>Number(b.el.dataset.local===localPick)-Number(a.el.dataset.local===localPick)||Number(a.el.classList.contains('context-state'))-Number(b.el.classList.contains('context-state'))||Number(b.el.dataset.count)-Number(a.el.dataset.count));
+ const first=p=>tab==='world'?p.el.dataset.go===placePick:p.el.dataset.local===localPick;
+ pins.sort((a,b)=>Number(first(b))-Number(first(a))||Number(a.el.classList.contains('context-state'))-Number(b.el.classList.contains('context-state'))||Number(b.el.dataset.count)-Number(a.el.dataset.count));
  function paint(v){
   const [x,y,w]=v,s=w/1000;
   placeView=v;svg.setAttribute('viewBox',v.join(' '));
   for(const [el,a,b] of dots)el.setAttribute('transform','translate('+a+' '+b+') scale('+s+') translate('+(-a)+' '+(-b)+')');
   const used=pins.filter(p=>!p.el.classList.contains("context-state")).map(p=>[(p.x-x)/s,(p.y-y)/s,15]);
+  const wide=tab==='world'&&!placePick&&w>500;svg.classList.toggle('wide',wide);
   let shown=0;
   for(const p of pins){
    const a=(p.x-x)/s,b=(p.y-y)/s;
@@ -455,7 +465,7 @@ function mapCamera(svg){
    p.el.style.display=visible?'':'none';if(!visible)continue;
    const [u,l]=labelPosition(a,b,p.w,p.h,used);
    const quiet=p.el.classList.contains('context-state');
-   const hide=quiet||shown>=(placePick==='United States'?12:6)||(shown>0&&Math.hypot(u-a,l-b)>54)||Math.hypot(u-a,l-b)>90;
+   const hide=quiet||wide||shown>=(placePick==='United States'?12:6)||(shown>0&&Math.hypot(u-a,l-b)>54)||Math.hypot(u-a,l-b)>90;
    if(hide)used.pop();else shown++;
    p.el.classList.toggle('quiet',hide);
    p.el.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+s+') translate('+(-p.x)+' '+(-p.y)+')');
@@ -491,7 +501,7 @@ function mapCamera(svg){
   const n=clamp(target[2]/step,minWidth,1000);
   fly(bound(x+(w-n)*u,y+(w-n)*v/2,n));
  }
- function reset(){stop();if(tab==='world')$('authorRegion').value='';if(placePick){placeView=[0,-34,1000,500];choosePlace('')}else fly([0,-34,1000,500])}
+ function reset(){stop();if(placePick){placeView=[0,-34,1000,500];choosePlace('')}else fly([0,-34,1000,500])}
  $('placePlus').onclick=()=>zoom(1.4);
  $('placeMinus').onclick=()=>zoom(1/1.4);
  $('placeFit').onclick=reset;
@@ -553,18 +563,9 @@ function initPlaces(){
  if(!['places','world'].includes(tab)||!$('literaryMap'))return;
  mapCamera($('literaryMap'));wireStrip();
  const sel=$('placeChoice');sel.value=placeCountry(placePick);sel.onchange=()=>selectPlace(sel.value);
- if(tab==='world'){
-  $('authorRegion').onchange=e=>{
-   const key=e.target.value;
-   if(placePick)choosePlace('');
-   const [x,y,w,h]=mapRegions[key],width=Math.min(1000,Math.max(w,h*2));
-   $('literaryMap').fitRegion(key==='world'?[0,-34,1000,500]:[Math.max(0,Math.min(1000-width,x+(w-width)/2)),Math.max(-34,Math.min(466-width/2,y+(h-width/2)/2)),width,width/2]);
-   $('authorRegion').value='';
-  };
- }
  const states=$('stateChoice');if(states){for(const opt of states.options)if(stateNames[opt.value])opt.textContent=stateNames[opt.value];states.value=stateNames[placePick]?placePick:'';states.onchange=()=>selectPlace(states.value||'United States')}
  const local=$('localChoice');if(local){local.value=localPick;local.onchange=()=>selectPlace(placePick,local.value)}
- qa('.places [data-go],.places [data-local]').forEach(el=>{
+ qa('.places [data-go],.places [data-local],.author-results [data-go]').forEach(el=>{
  el.onclick=()=>selectPlace(el.dataset.go??placePick,el.dataset.local||'');
  if(el.tagName!=='BUTTON')el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}};
  });
