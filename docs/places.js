@@ -276,7 +276,7 @@ Damariscotta|-69.52|44.03
 Hong Kong|114.17|22.32
 Copenhagen|12.57|55.68
 Comala|-103.76|19.32`.split('\n').map(line=>{const [n,x,y]=line.split('|');return [n,[+x,+y]]}));
-Object.assign(centers,physicalCenters,{'Outer Islands':[53,-6.2]});
+Object.assign(centers,physicalCenters,{'Outer Islands':[53,-6.2],'La Rochelle':[-1.15,46.16]});
 const projectPlace=([x,y])=>[500+x*1000/360,105+(49-y)*1000/360];
 const placePoints={...atlasMapPoints,Singapore:projectPlace([103.82,1.35]),'Antigua and Barbuda':projectPlace([-61.8,17.1]),Bahrain:projectPlace([50.55,26])};
 const mapLocality=(key,name)=>key==='Italy'&&name==='Rozzano'?'Milan':key==='Russia'&&['Leningrad','St. Petersburg','Moscow and St Petersburg'].includes(name)?'St Petersburg':name;
