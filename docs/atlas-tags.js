@@ -182,16 +182,14 @@ function normalizeAtlasTags(b){
 }
 function tagEditor(b){
  const selectTag=(label,key,items,value)=>'<label>'+esc(label)+'<select id="edit-'+key+'">'+selectOpts(items,'Not assigned').replace('value="'+esc(value||'')+'"','value="'+esc(value||'')+'" selected')+'</select></label>';
- return '<fieldset class="tag-editor"><legend>Themes &amp; moods</legend><p class="muted">Choose a primary theme and mood, with optional secondary tags. Draft tags are suggestions, not verified reading impressions.</p><div class="edit-grid">'+
+ return '<fieldset class="tag-editor"><legend>Themes &amp; moods</legend><p class="muted">Choose a primary theme and mood, with optional secondary tags.</p><div class="edit-grid">'+
  selectTag('Primary theme','theme0',themeTags,b.themes[0])+selectTag('Secondary theme','theme1',themeTags,b.themes[1])+selectTag('Secondary theme','theme2',themeTags,b.themes[2])+
  selectTag('Primary mood','mood0',moodTags,b.moods[0])+selectTag('Secondary mood','mood1',moodTags,b.moods[1])+
- '<label>Tag review status<select id="edit-tagStatus"><option value="Draft" '+(b.tagStatus!=='Reviewed'?'selected':'')+'>Draft / suggested tags</option><option value="Reviewed" '+(b.tagStatus==='Reviewed'?'selected':'')+'>Reviewed</option></select></label></div></fieldset>';
+ '</div></fieldset>';
 }
 function saveTagEditor(b){
  const list=(prefix,n)=>[...new Set(Array.from({length:n},(_,i)=>$('edit-'+prefix+i).value).filter(Boolean))];
  b.themes=list('theme',3);b.moods=list('mood',2);
- const status=$('edit-tagStatus').value;
- b.tagStatus=status==='Reviewed'?'Reviewed':b.themes.length||b.moods.length?'Draft':'Untagged';
 }
 function tagChips(b){return [...b.themes,...b.moods].map(t=>'<span class="book-tag '+(moodTags.includes(t)?'mood-tag':'')+'">'+esc(t)+'</span>').join('')}
 const archiveRows=[
