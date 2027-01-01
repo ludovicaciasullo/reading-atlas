@@ -313,17 +313,18 @@ function themeNetwork(arr){
  const tieMax=Math.max(1,...ties.map(t=>t[2]));
  arrange(groups,ties.map(([a,b,n])=>[a,b,n/tieMax]),phone);
  groups.forEach(g=>g.items.forEach(x=>{x.x+=g.x;x.y+=g.y;x.group=g}));
- // Always draw every theme's two strongest links, then the strongest overall.
- const shown=new Set(nodes.flatMap(x=>links.filter(l=>l.a===x||l.b===x).slice(0,2)));
- for(const l of links){if(shown.size>=40)break;shown.add(l)}
+ // Within a group, every theme's two strongest links and then the strongest overall.
+ // Links to other groups appear only while a theme is pointed at.
+ const own=x=>links.filter(l=>(l.a===x||l.b===x)&&l.a.group===l.b.group),shown=new Set(nodes.flatMap(x=>own(x).slice(0,2)));
+ for(const l of links){if(shown.size>=30)break;if(l.a.group===l.b.group)shown.add(l)}
+ for(const x of nodes)links.filter(l=>l.a===x||l.b===x).slice(0,4).forEach(l=>shown.add(l));
  const e=extent(groups),w=Math.max(e.w+8,phone?360:860),h=e.h+8;
  const lines=[...shown].sort((a,b)=>a.n-b.n).map(({a,b,n})=>{const same=a.group===b.group;return '<line data-a="'+esc(a.label)+'" data-b="'+esc(b.label)+'" x1="'+a.x.toFixed(1)+'" y1="'+(a.y-15).toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+(b.y-15).toFixed(1)+'" class="'+(same?'inside" style="stroke:'+(a.group.ink||clusterGrey):'across')+'" stroke-width="'+(same?.9+2.8*n/linkMax:.8+2.4*n/linkMax).toFixed(2)+'"/>'}).join('');
- const areas=groups.filter(g=>g.items.length>1).map(g=>{const l=(g.x-g.hw).toFixed(1),t=(g.y-g.hh).toFixed(1),w=(2*g.hw).toFixed(1);return '<rect class="cluster-area" x="'+l+'" y="'+t+'" width="'+w+'" height="'+(2*g.hh).toFixed(1)+'"/><rect class="cluster-rule" x="'+l+'" y="'+t+'" width="'+w+'" height="1.2"/>'}).join('');
  const marks=nodes.map(x=>'<g role="button" tabindex="0" class="network-node" data-filter="theme" data-value="'+esc(x.label)+'" data-theme-node="'+esc(x.label)+'" aria-label="'+esc(x.label+': '+bookCount(x.count)+'. '+partnerText(x.label))+'"><rect x="'+(x.x-x.hw).toFixed(1)+'" y="'+(x.y-x.hh).toFixed(1)+'" width="'+(2*x.hw).toFixed(1)+'" height="'+(2*x.hh).toFixed(1)+'" fill="transparent"/><circle cx="'+x.x.toFixed(1)+'" cy="'+(x.y-15).toFixed(1)+'" r="'+x.r.toFixed(1)+'" style="fill:'+(x.group.ink||clusterGrey)+'"/><text x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+16).toFixed(1)+'" text-anchor="middle">'+esc(x.label)+'</text><text class="node-count" x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+30).toFixed(1)+'" text-anchor="middle">'+x.count+'</text></g>').join('');
  const rows=groups.flatMap(g=>[...g.items].sort((a,b)=>b.count-a.count)).map(x=>'<tr><th scope="row">'+esc(x.label)+'</th><td>'+x.count+'</td><td>'+(partners(x).slice(0,3).map(([y,n])=>esc(y.label)+' ('+n+')').join(', ')||'—')+'</td></tr>').join('');
- return '<svg class="tag-network" viewBox="'+[e.cx-w/2,e.cy-h/2,w,h].map(v=>v.toFixed(1)).join(' ')+'" role="group" aria-label="Themes grouped by how often they appear in the same book. Select a theme to filter the library.">'+areas+lines+marks+'</svg><p class="network-note" data-network-note>'+networkHint+'</p><details class="network-list"><summary>See it as a list</summary><table><thead><tr><th scope="col">Theme</th><th scope="col">Books</th><th scope="col">Most often with</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
+ return '<svg class="tag-network" viewBox="'+[e.cx-w/2,e.cy-h/2,w,h].map(v=>v.toFixed(1)).join(' ')+'" role="group" aria-label="Themes grouped by how often they appear in the same book. Select a theme to filter the library.">'+lines+marks+'</svg><p class="network-note" data-network-note>'+networkHint+'</p><details class="network-list"><summary>See it as a list</summary><table><thead><tr><th scope="col">Theme</th><th scope="col">Books</th><th scope="col">Most often with</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
 }
-const networkHint='Bigger circles mean more books; thicker lines mean more books in common. Every theme shows at least its two strongest links. Select a theme to see its books.';
+const networkHint='Bigger circles mean more books; thicker lines mean more books in common. Point at a theme to see its links to other groups, or select it to see its books.';
 function partnerText(t){const p=clusterPartners.get(t);return p?.with.length?'Most often with '+p.with.slice(0,4).map(([y,n])=>y+' ('+n+')').join(', ')+'.':'Never paired with another theme here.'}
 function focusTheme(target){
  const node=target?.closest?.('[data-theme-node]'),svg=q('.tag-network');if(!svg)return;

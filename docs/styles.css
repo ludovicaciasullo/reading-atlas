@@ -84,16 +84,15 @@ header nav{gap:clamp(12px,1.4vw,24px);min-width:0}
 .mood-coverage{font-size:12px;text-align:right;color:var(--muted)}
 .mood-none{padding:4px 8px;font-size:12px;color:var(--muted)}
 .tag-network{display:block;width:100%;max-height:720px;margin:8px 0 14px}
-.tag-network text{font-family:var(--display);font-size:13.5px;fill:var(--ink);font-weight:640;letter-spacing:-.015em;paint-order:stroke;stroke:var(--band);stroke-width:3.5px;stroke-linejoin:round}
+.tag-network text{font-family:var(--display);font-size:13.5px;fill:var(--ink);font-weight:640;letter-spacing:-.015em;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
 .tag-network .node-count{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.04em;fill:var(--muted)}
-.cluster-area{fill:var(--band)}.cluster-rule{fill:var(--ink)}
-.tag-network line.across{stroke:#b9b9b3}
+.tag-network line.across{stroke:#77776f;opacity:0}
 .tag-network line,.tag-network g{transition:opacity .15s}
-.tag-network.focused line:not(.on){opacity:.12}
-.tag-network.focused line.across.on{stroke:#77776f}
+.tag-network.focused line.inside:not(.on){opacity:.12}
+.tag-network.focused line.across.on{opacity:.8}
 .tag-network.focused g:not(.on){opacity:.28}
 .network-node{cursor:pointer;outline:none}
-.network-node circle{stroke:var(--band);stroke-width:2.5px}
+.network-node circle{stroke:#fff;stroke-width:2.5px}
 .network-node:hover circle,.network-node:focus-visible circle{stroke:var(--ink);stroke-width:3px}
 @media(max-width:760px){.tag-network{max-height:none}}
 .network-note{min-height:3em;margin:0 0 8px;font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--muted);max-width:52em}
