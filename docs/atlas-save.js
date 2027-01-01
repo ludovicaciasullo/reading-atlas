@@ -22,6 +22,7 @@ function changedFields(before,after){
 function mergeEdits(edits,changes){
  const catalog=new Map(initial.map(b=>[b.id,b])),out={...edits};
  for(const [id,fields] of Object.entries(changes)){
+  if(!fields){delete out[id];continue} // an added book being removed
   const base=catalog.get(id),next={...out[id],...fields};
   if(base)for(const k of Object.keys(next))if(sameValue(next[k],base[k]))delete next[k];
   if(Object.keys(next).length)out[id]=next;else delete out[id];
@@ -44,7 +45,7 @@ function rebuildBooks(){
  const known=new Set(initial.map(b=>b.id));
  const added=Object.entries(edits).filter(([id,b])=>!known.has(id)&&b.title&&b.author).map(([id,b])=>normalize({...b,id}));
  const replaced=new Set(added.map(b=>b.inventoryId).filter(Boolean));
- books=[...initial.filter(b=>!replaced.has(b.id)).map(b=>Object.hasOwn(edits,b.id)?{...b,...edits[b.id]}:b),...added];
+ books=[...initial.filter(b=>!replaced.has(b.id)).map(b=>Object.hasOwn(edits,b.id)?{...b,...edits[b.id]}:b),...added.filter(b=>!replaced.has(b.id))];
 }
 
 /* ---------- GitHub ---------- */
@@ -91,6 +92,21 @@ function retireLocalEdits(){
  }catch{}
 }
 
+/* ---------- adding and removing books ---------- */
+function newBook(){
+ const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+ const id='added-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ openEditor(id,normalize({id,title:'',author:'',readingStatus:'Read',readCount:1,date:today,copies:[],places:[],themes:[],moods:[],source:'Added on the site'}));
+}
+async function removeBook(){
+ const b=editBase;if(!b||saving||!confirm('Remove “'+b.title+'” from the atlas?'))return;
+ if(!token)return signIn(removeBook);
+ saving=$('removeBook').disabled=true;say('editMsg','Removing…');
+ try{await commitEdits('Remove: '+b.title,{[b.id]:null});filterOptions();render();$('editor').close();toast('Removed from the atlas.')}
+ catch(e){say('editMsg','Not removed: '+e.message,1)}
+ finally{saving=$('removeBook').disabled=false}
+}
+
 /* ---------- owner sign-in ---------- */
 function say(id,message,bad){$(id).textContent=message;$(id).classList.toggle('bad',!!bad)}
 function showOwner(){$('owner').textContent=token?'Sign out':'Owner sign-in'}
@@ -129,6 +145,8 @@ async function useKey(){
  finally{$('ownerGo').disabled=false}
 }
 function startOwner(){
+ $('addBook').onclick=()=>token?newBook():signIn(newBook);
+ $('removeBook').onclick=removeBook;
  $('ownerForm').onsubmit=e=>{e.preventDefault();useKey()};
  $('ownerDialog').addEventListener('close',()=>{afterSignIn=null;$('ownerKey').value=''});
  $('ownerCancel').onclick=()=>$('ownerDialog').close();

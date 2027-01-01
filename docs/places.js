@@ -132,7 +132,7 @@ for(const k of ['collection','copyOwner','copyLocation']){
 }
 function mergeRead(imported){
  const out=new Map(books.map(b=>[b.id,b]));
- const physical=books.filter(b=>/^(physical|digital|ebook)-/.test(b.id));
+ const physical=books.filter(b=>/^(physical|digital|ebook|added)-/.test(b.id));
  for(const b of imported){
    if(!out.has(b.id)){
      const matches=physical.filter(p=>out.has(p.id)&&coverNorm(p.author)===coverNorm(b.author)&&[p.title,...p.copies.map(c=>c.title)].some(t=>coverNorm(t)===coverNorm(b.title)));
