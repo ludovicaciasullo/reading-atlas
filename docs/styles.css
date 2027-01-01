@@ -84,18 +84,24 @@ header nav{gap:clamp(12px,1.4vw,24px);min-width:0}
 .mood-coverage{font-size:12px;text-align:right;color:var(--muted)}
 .mood-none{padding:4px 8px;font-size:12px;color:var(--muted)}
 .tag-network{display:block;width:100%;max-height:720px;margin:8px 0 14px}
-.tag-network text{font-size:14px;fill:var(--ink);font-weight:600;paint-order:stroke;stroke:#fff;stroke-opacity:.8;stroke-width:3px;stroke-linejoin:round}
+.tag-network text{font-family:var(--display);font-size:13.5px;fill:var(--ink);font-weight:640;letter-spacing:-.015em;paint-order:stroke;stroke:var(--band);stroke-width:3.5px;stroke-linejoin:round}
+.tag-network .node-count{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.04em;fill:var(--muted)}
+.cluster-area{fill:var(--band)}.cluster-rule{fill:var(--ink)}
+.tag-network line.inside{stroke:var(--ink)}
+.tag-network line.across{stroke:#b9b9b3}
+.network-node circle{fill:var(--ink)}
 .tag-network line,.tag-network g{transition:opacity .15s}
 .tag-network.focused line:not(.on){opacity:.12}
-.tag-network.focused line.on{stroke-opacity:.9}
+.tag-network.focused line.on{stroke:var(--accent)}
+.tag-network.focused g.on circle{fill:var(--accent)}
 .tag-network.focused g:not(.on){opacity:.28}
 .network-node{cursor:pointer;outline:none}
-.network-node circle{stroke:#fff;stroke-width:2px}
+.network-node circle{stroke:var(--band);stroke-width:2.5px}
 .network-node:hover circle,.network-node:focus-visible circle{stroke:var(--ink);stroke-width:3px}
 @media(max-width:760px){.tag-network{max-height:none}}
-.network-note{min-height:3em;margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--muted)}
+.network-note{min-height:3em;margin:0 0 8px;font-family:var(--serif);font-size:17px;line-height:1.4;color:var(--muted);max-width:52em}
 .network-note strong{color:var(--ink)}
-.network-list summary{cursor:pointer;font-size:14px;padding:6px 0}
+.network-list summary{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.045em;text-transform:uppercase;padding:6px 0}
 .network-list table{width:100%;border-collapse:collapse;font-size:14px}
 .network-list th,.network-list td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .phase-row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
