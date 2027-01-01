@@ -224,16 +224,124 @@ function moodPortrait(arr,yrs){
  const values=yrs.map(y=>{const rs=arr.filter(b=>year(b)===y),n=rs.filter(b=>b.moods.length).length;return {y,n,all:rs.length,counts:moodTags.map(m=>rs.filter(b=>b.moods[0]===m).length)}});
  return '<div class="mood-portrait">'+values.map(({y,n,all,counts})=>'<div class="mood-year"><button class="year-button" data-filter="year" data-value="'+esc(y)+'">'+esc(y)+'</button><div class="mood-stacked">'+counts.map((v,i)=>v?'<button '+dataTagPair('year',y,'mood','primary:'+moodTags[i])+' class="mood-segment" style="width:'+(100*v/n).toFixed(3)+'%;background:'+moodColors[i]+'" title="'+esc(moodTags[i]+': '+v+' books with this primary mood')+'" aria-label="'+esc(y+' '+moodTags[i]+': '+v+' books')+'"></button>':'').join('')+(n?'':'<span class="mood-none">No moods tagged</span>')+'</div><span class="mood-coverage">'+n+'/'+all+'</span></div>').join('')+'</div><div class="chart-legend">'+moodTags.map((m,i)=>'<button class="legend-tag" data-filter="mood" data-value="'+esc(m)+'"><i class="swatch" style="background:'+moodColors[i]+'"></i>'+esc(m)+'</button>').join('')+'</div>';
 }
+// Theme clusters: group themes that share more books than their size alone predicts
+// (greedy modularity), lay out each group, then pack the groups without overlap.
+const clusterInks=['#c2405a','#2a78a8','#7c9a2c','#8a5a12'],clusterGrey='#85857f';
+// A group keeps the colour of the themes it usually holds, so filters don't repaint it.
+const themeHome={Amoroso:0,Desiderio:0,'Femminismi':0,Indipendenza:0,'Complicità':0,Memoria:1,'Case e famiglie':1,'Libri e archivi':1,'Patrie e confini':1,Madri:1,Cicatrici:1,Margini:3,Dissenso:3,'Lavoro e denaro':3,Esistenza:2,Conoscenza:2,Solitudini:2,'Natura e altri animali':2,'Luoghi e paesaggi':2,Lettino:2,Corpi:2,Misteri:2};
+let clusterPartners=new Map();
+const bookCount=n=>n.toLocaleString('en-US')+(n===1?' book':' books');
+function themeClusters(nodes,links){
+ const total=links.reduce((s,l)=>s+l.n,0);let groups=nodes.map(x=>[x]);
+ if(!total)return groups;
+ const degree=new Map(nodes.map(x=>[x,0]));links.forEach(l=>{degree.set(l.a,degree.get(l.a)+l.n);degree.set(l.b,degree.get(l.b)+l.n)});
+ const sum=g=>g.reduce((s,x)=>s+degree.get(x),0);
+ for(;;){
+  let best=null,gain=1e-9;
+  for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){
+   const shared=links.reduce((s,l)=>s+((groups[i].includes(l.a)&&groups[j].includes(l.b))||(groups[i].includes(l.b)&&groups[j].includes(l.a))?l.n:0),0);
+   const g=shared/total-sum(groups[i])*sum(groups[j])/(2*total*total);
+   if(g>gain){gain=g;best=[i,j]}
+  }
+  if(!best)return groups.sort((a,b)=>b.length-a.length);
+  groups[best[0]]=groups[best[0]].concat(groups[best[1]]);groups.splice(best[1],1);
+ }
+}
+// Push apart boxes (x,y centre; hw,hh half sizes) until none overlap.
+function separate(items,gap,rounds){
+ for(let k=0;k<rounds;k++){let moved=false;
+  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){
+   const a=items[i],b=items[j],dx=b.x-a.x||.01,dy=b.y-a.y||.01,ox=a.hw+b.hw+gap-Math.abs(dx),oy=a.hh+b.hh+gap-Math.abs(dy);
+   if(ox>0&&oy>0){moved=true;if(ox<oy){const m=ox/2*Math.sign(dx);a.x-=m;b.x+=m}else{const m=oy/2*Math.sign(dy);a.y-=m;b.y+=m}}
+  }
+  if(!moved)return;
+ }
+}
+function settle(items,pull,squash,gap){
+ items.forEach((x,i)=>{const t=i*2.4;x.x=Math.cos(t)*60*Math.sqrt(i);x.y=Math.sin(t)*60*Math.sqrt(i)});
+ for(let step=0;step<260;step++){
+  const cool=1-step/260;
+  for(const [a,b,s] of pull){const dx=(b.x-a.x)*.05*s*cool,dy=(b.y-a.y)*.05*s*cool;a.x+=dx;a.y+=dy;b.x-=dx;b.y-=dy}
+  items.forEach(x=>{x.x*=1-.02*cool;x.y*=1-.02*squash*cool});
+  separate(items,gap,2);
+ }
+ separate(items,gap,600);
+}
+// Try the groups in different positions around an ellipse; keep the compact one with the shortest ties.
+function arrange(groups,ties,phone){
+ const gap=phone?14:26,target=1.75,fixed=groups.slice(6),orders=[];
+ const permute=(rest,done)=>rest.length?rest.forEach((x,i)=>permute(rest.toSpliced(i,1),[...done,x])):orders.push(done);
+ permute(groups.slice(1,6),[groups[0]]);
+ let best=null;
+ for(const order of orders){
+  const ring=order.concat(fixed);
+  if(phone){let y=0;ring.forEach(g=>{g.x=0;g.y=y+g.hh;y+=2*g.hh+gap})}
+  else ring.forEach((g,i)=>{const t=Math.PI*(1.25+2*i/ring.length);g.x=Math.cos(t)*620;g.y=Math.sin(t)*330});
+  if(!phone)for(let k=0;k<70;k++){ring.forEach(g=>{g.x*=.95;g.y*=.95});separate(ring,gap,4)}
+  if(!phone)separate(ring,gap,400);
+  const e=extent(ring),shape=phone?1:Math.max(e.w/e.h/target,target*e.h/e.w);
+  const score=Math.sqrt(e.w*e.h)*shape+.35*ties.reduce((s,[a,b,n])=>s+n*Math.hypot(a.x-b.x,a.y-b.y),0);
+  if(!best||score<best.score)best={score,at:ring.map(g=>[g,g.x,g.y])};
+ }
+ best.at.forEach(([g,x,y])=>{g.x=x;g.y=y});
+}
+function extent(items){
+ const l=Math.min(...items.map(x=>x.x-x.hw)),r=Math.max(...items.map(x=>x.x+x.hw)),t=Math.min(...items.map(x=>x.y-x.hh)),b=Math.max(...items.map(x=>x.y+x.hh));
+ return {cx:(l+r)/2,cy:(t+b)/2,w:r-l,h:b-t};
+}
+function outline(points){
+ const p=[...points].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),turn=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const half=list=>{const h=[];for(const q of list){while(h.length>1&&turn(h.at(-2),h.at(-1),q)<=0)h.pop();h.push(q)}h.pop();return h};
+ return half(p).concat(half(p.reverse())).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+}
 function themeNetwork(arr){
  const nodes=themeTags.map(t=>({label:t,count:tagCount(arr,'themes',t)})).filter(x=>x.count);
  if(!nodes.length)return empty('No themes in this selection.');
- const max=Math.max(...nodes.map(x=>x.count),1),w=900,h=600,cx=w/2,cy=h/2;
- nodes.forEach((x,i)=>{const angle=(i/nodes.length)*Math.PI*2-Math.PI/2;x.x=cx+Math.cos(angle)*295;x.y=cy+Math.sin(angle)*218;x.r=8+16*Math.sqrt(x.count/max);x.side=Math.cos(angle);});
+ const phone=matchMedia('(max-width:760px)').matches,max=Math.max(...nodes.map(x=>x.count));
+ nodes.forEach(x=>{x.r=7+17*Math.sqrt(x.count/max);x.hw=Math.max(x.r,x.label.length*4.1);x.hh=x.r+10});
  const links=[];
  for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j],n=arr.filter(x=>x.themes.includes(a.label)&&x.themes.includes(b.label)).length;if(n)links.push({a,b,n})}
- const strongest=links.sort((a,b)=>b.n-a.n).slice(0,45),linkMax=Math.max(1,...strongest.map(x=>x.n));
- return '<div class="network-scroll"><svg class="tag-network" viewBox="0 0 '+w+' '+h+'" role="group" aria-label="Theme co-occurrence network. Select a theme to filter the library.">'+strongest.map(({a,b,n})=>'<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#a39f8c" stroke-opacity="'+(.20+.5*n/linkMax)+'" stroke-width="'+(1+5*n/linkMax)+'"><title>'+esc(a.label+' + '+b.label+': '+n+' books')+'</title></line>').join('')+nodes.map(x=>{const left=x.side<-.15,mid=Math.abs(x.side)<=.15,anchor=mid?'middle':left?'end':'start',dx=mid?0:left?-x.r-5:x.r+5,dy=mid?(x.y<cy?-x.r-6:x.r+15):5;return '<g role="button" tabindex="0" class="network-node" data-filter="theme" data-value="'+esc(x.label)+'" aria-label="'+esc(x.label+': '+x.count+' books')+'"><circle cx="'+x.x+'" cy="'+x.y+'" r="'+x.r+'" fill="#53654d" opacity=".9"/><text x="'+(x.x+dx)+'" y="'+(x.y+dy)+'" text-anchor="'+anchor+'">'+esc(x.label)+'</text><title>'+esc(x.label+': '+x.count+' books')+'</title></g>'}).join('')+'</svg></div><p class="map-legend">Node size reflects book count; links represent themes assigned to the same book. The strongest '+strongest.length+' connections are shown.</p>';
+ links.sort((a,b)=>b.n-a.n);
+ const partners=x=>links.filter(l=>l.a===x||l.b===x).map(l=>[l.a===x?l.b:l.a,l.n]);
+ clusterPartners=new Map(nodes.map(x=>[x.label,{count:x.count,with:partners(x).map(([y,n])=>[y.label,n])}]));
+ const linkMax=links[0]?.n||1,taken=new Set();
+ const groups=themeClusters(nodes,links).map(items=>{
+  const inside=links.filter(l=>items.includes(l.a)&&items.includes(l.b));
+  settle(items,inside.map(l=>[l.a,l.b,l.n/linkMax]),phone?.7:1.4,16);
+  const e=extent(items);items.forEach(x=>{x.x-=e.cx;x.y-=e.cy});
+  const votes=clusterInks.map((_,i)=>items.reduce((s,x)=>s+(themeHome[x.label]===i?x.count:0),0));
+  return {items,votes,x:0,y:0,hw:e.w/2+16,hh:e.h/2+14};
+ });
+ // Each colour goes to the group holding most of its usual themes; a lone theme stays grey.
+ groups.flatMap(g=>g.items.length>1?g.votes.map((v,i)=>({g,i,v})):[]).sort((a,b)=>b.v-a.v).forEach(({g,i})=>{if(!g.ink&&!taken.has(i)){taken.add(i);g.ink=clusterInks[i]}});
+ const ties=[];
+ for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){const n=links.reduce((s,l)=>s+((groups[i].items.includes(l.a)&&groups[j].items.includes(l.b))||(groups[j].items.includes(l.a)&&groups[i].items.includes(l.b))?l.n:0),0);if(n)ties.push([groups[i],groups[j],n])}
+ const tieMax=Math.max(1,...ties.map(t=>t[2]));
+ arrange(groups,ties.map(([a,b,n])=>[a,b,n/tieMax]),phone);
+ groups.forEach(g=>g.items.forEach(x=>{x.x+=g.x;x.y+=g.y;x.group=g}));
+ // Always draw every theme's two strongest links, then the strongest overall.
+ const shown=new Set(nodes.flatMap(x=>links.filter(l=>l.a===x||l.b===x).slice(0,2)));
+ for(const l of links){if(shown.size>=40)break;shown.add(l)}
+ const e=extent(groups),w=Math.max(e.w+8,phone?360:860),h=e.h+8;
+ const lines=[...shown].sort((a,b)=>a.n-b.n).map(({a,b,n})=>{const same=a.group===b.group;return '<line data-a="'+esc(a.label)+'" data-b="'+esc(b.label)+'" x1="'+a.x.toFixed(1)+'" y1="'+(a.y-8).toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+(b.y-8).toFixed(1)+'" stroke="'+(same&&a.group.ink||'#8d8d86')+'" stroke-opacity="'+(same?.62:.38)+'" stroke-width="'+(1+5*n/linkMax).toFixed(2)+'"/>'}).join('');
+ const areas=groups.filter(g=>g.items.length>1).map(g=>'<polygon points="'+outline(g.items.flatMap(x=>[[x.x-x.hw,x.y-x.hh],[x.x+x.hw,x.y-x.hh],[x.x-x.hw,x.y+x.hh],[x.x+x.hw,x.y+x.hh]]))+'" fill="'+(g.ink||clusterGrey)+'" stroke="'+(g.ink||clusterGrey)+'" stroke-width="24" stroke-linejoin="round" opacity=".1"/>').join('');
+ const marks=nodes.map(x=>'<g role="button" tabindex="0" class="network-node" data-filter="theme" data-value="'+esc(x.label)+'" data-theme-node="'+esc(x.label)+'" aria-label="'+esc(x.label+': '+bookCount(x.count)+'. '+partnerText(x.label))+'"><rect x="'+(x.x-x.hw).toFixed(1)+'" y="'+(x.y-x.hh).toFixed(1)+'" width="'+(2*x.hw).toFixed(1)+'" height="'+(2*x.hh).toFixed(1)+'" fill="transparent"/><circle cx="'+x.x.toFixed(1)+'" cy="'+(x.y-8).toFixed(1)+'" r="'+x.r.toFixed(1)+'" fill="'+(x.group.ink||clusterGrey)+'"/><text x="'+x.x.toFixed(1)+'" y="'+(x.y-8+x.r+15).toFixed(1)+'" text-anchor="middle">'+esc(x.label)+'</text></g>').join('');
+ const rows=groups.flatMap(g=>[...g.items].sort((a,b)=>b.count-a.count)).map(x=>'<tr><th scope="row">'+esc(x.label)+'</th><td>'+x.count+'</td><td>'+(partners(x).slice(0,3).map(([y,n])=>esc(y.label)+' ('+n+')').join(', ')||'—')+'</td></tr>').join('');
+ return '<svg class="tag-network" viewBox="'+[e.cx-w/2,e.cy-h/2,w,h].map(v=>v.toFixed(1)).join(' ')+'" role="group" aria-label="Themes grouped by how often they appear in the same book. Select a theme to filter the library.">'+areas+lines+marks+'</svg><p class="network-note" data-network-note>'+networkHint+'</p><details class="network-list"><summary>See it as a list</summary><table><thead><tr><th scope="col">Theme</th><th scope="col">Books</th><th scope="col">Most often with</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
 }
+const networkHint='Bigger circles mean more books; thicker lines mean more books in common. Every theme shows at least its two strongest links. Select a theme to see its books.';
+function partnerText(t){const p=clusterPartners.get(t);return p?.with.length?'Most often with '+p.with.slice(0,4).map(([y,n])=>y+' ('+n+')').join(', ')+'.':'Never paired with another theme here.'}
+function focusTheme(target){
+ const node=target?.closest?.('[data-theme-node]'),svg=q('.tag-network');if(!svg)return;
+ const note=q('[data-network-note]'),t=node?.dataset.themeNode;
+ svg.classList.toggle('focused',!!t);
+ const near=new Set([t]);
+ svg.querySelectorAll('line').forEach(l=>{const on=!!t&&(l.dataset.a===t||l.dataset.b===t);l.classList.toggle('on',on);if(on)near.add(l.dataset.a).add(l.dataset.b)});
+ svg.querySelectorAll('[data-theme-node]').forEach(g=>g.classList.toggle('on',!!t&&near.has(g.dataset.themeNode)));
+ if(t)note.innerHTML='<strong>'+esc(t)+'</strong> · '+bookCount(clusterPartners.get(t).count)+'. '+esc(partnerText(t));else note.textContent=networkHint;
+}
+document.addEventListener('pointerover',e=>{if(e.target.closest?.('.tag-network')||q('.tag-network.focused'))focusTheme(e.target)});
+document.addEventListener('focusin',e=>{if(e.target.closest?.('[data-theme-node]')||q('.tag-network.focused'))focusTheme(e.target)});
 function themePhases(arr,yrs){
  return '<div class="phase-list">'+yrs.map(y=>{let rs=arr.filter(b=>year(b)===y),set=rs.filter(b=>b.themes.length),rank=themeTags.map(t=>[t,set.filter(b=>b.themes[0]===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||themeTags.indexOf(a[0])-themeTags.indexOf(b[0])).slice(0,3);return '<div class="phase-row"><strong>'+esc(y)+'</strong><div class="phase-tags">'+(rank.length?rank.map(([t,n])=>'<button '+dataTagPair('year',y,'theme','primary:'+t)+' class="phase-tag">'+esc(t)+' <b>'+n+'</b></button>').join(''):'<span class="muted">No primary themes</span>')+'</div></div>'}).join('')+'</div>';
 }
@@ -249,7 +357,7 @@ function themesPage(arr){
  (yrs.length?card('Thematic heatmap','Share of each year’s books with each theme. Books can have multiple themes.',tagMatrix(themeTags,yrs,(t,y)=>tagCount(arr.filter(b=>year(b)===y),'themes',t),'Theme',(t,y)=>dataTagPair('theme',t,'year',y),(_,y)=>arr.filter(b=>year(b)===y).length),'full'):'')+
  (yrs.length?card('Yearly emotional portrait','Distribution of primary moods among mood-tagged books. Coverage shown as tagged / total.',moodPortrait(arr,yrs),'wide'):'')+
  card('Mood distribution','Counts include primary and secondary mood tags.',bars(mcounts,'mood',t=>moodColors[moodTags.indexOf(t)]),'narrow')+
- card('Theme co-occurrence network','Explore the connections between themes in the same books.',themeNetwork(arr),'full')+
+ card('Theme clusters','Themes that often share a book sit together.',themeNetwork(arr),'full')+
  card('Theme × mood matrix','Share of each theme’s books with each mood. Books can have multiple moods.',tagMatrix(themeTags,moodTags,(t,m)=>arr.filter(b=>b.themes.includes(t)&&b.moods.includes(m)).length,'Theme',(t,m)=>dataTagPair('theme',t,'mood',m),t=>tagCount(arr,'themes',t)),'full')+
  card('Ratings by theme','Average personal rating of rated books with the tag, on a five-star scale.',themeRatings(arr,'themes',themeTags,'theme',palette[0]))+
  card('Ratings by mood','Average personal rating of rated books with the tag.',themeRatings(arr,'moods',moodTags,'mood',t=>moodColors[moodTags.indexOf(t)]))+
