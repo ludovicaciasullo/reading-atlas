@@ -9,7 +9,7 @@ const genreChildLabel=g=>({'Literary non-fiction':'Literary non-fiction','Essays
 const normalizeGenre=g=>/^(?:Fiction\s*·\s*)?short stor(?:y(?: collection)?|ies(?: collection)?)$/i.test(String(g||'').trim())?'Fiction · Short Stories':/^non[ -]?fiction$/i.test(String(g||'').trim())?'Essays & general non-fiction':g||'Unknown';
 const genreColors={'Fiction':'#6f8664','Fiction · Novel':'#53654d','Fiction · Short Stories':'#a5b99a','Non-fiction':'#4e7889','Literary non-fiction':'#607d8b','Essays & general non-fiction':'#a8c4ce','Poetry':'#887b9a','Graphic novels':'#b3a28c','Plays':'#928e80','Unknown':'#536b79'};
 const allYears=Array.from({length:9},(_,i)=>String(2018+i));
-const tabInfo={spotlights:['Spotlights.',''],places:['A sense of place.','Books shaped by a particular city, landscape or region.'],overview:['My reading in numbers.',''],world:['Across borders.','Authors’ countries, original languages, and the art of translation.'],taste:['The shape of taste.','Form, length, ratings, and the books I return to.'],themes:['Themes & moods.','The recurring ideas and emotional textures of my reading.'],archive:['Archive.','My original annual classifications and visualizations, 2021–2024.'],library:['The bookshelf.','Browse, search, read reviews, and edit my personal archive.'],metadata:['Behind the books.','Check source coverage, refine literary metadata, and back up my archive.']};
+const tabInfo={spotlights:['Spotlights.',''],places:['A sense of place.','Books shaped by a particular city, landscape or region.'],overview:['My reading in numbers.',''],world:['Across borders.','Authors’ countries, original languages, and the art of translation.'],taste:['The shape of taste.','Form, length, ratings, and the books I return to.'],themes:['Themes & moods.','The recurring ideas and emotional textures of my reading.'],archive:['Archive.','My original annual classifications and visualizations, 2021–2024.'],library:['The bookshelf.','Browse, search, read reviews, and edit my personal archive.'],metadata:['Library details.','']};
 let initial=[],books=[],tab='library',page=0,sort='date-desc',editing=null,editBase=null,editNew=false,saving=false,filtered=[],canvasJobs=[],queryTimer;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>new Intl.NumberFormat('en-US').format(n??0), isNum=v=>typeof v==='number'&&Number.isFinite(v), avg=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null, sum=xs=>xs.reduce((a,b)=>a+(isNum(b)?b:0),0), year=b=>String(b.date||'').slice(0,4)||'Undated', pct=(n,d)=>d?Math.round(n/d*100):0;
@@ -58,8 +58,7 @@ function outsideResults(){
 }
 function showMatches(){
  const term=$('search').value;
- if(tab==='spotlights')setSpotAddress('');
- tab='library';placePick=localPick='';page=0;
+ selectSection('library');writeSection();placePick=localPick='';page=0;
  $('collection').value='all';
  for(const k of ['copyOwner','copyLocation','year','genre','country','language','rating','theme','mood'])$(k).value='';
  $('search').value=term;render();
@@ -113,7 +112,73 @@ function genreGroupedBars(arr,metric,maximum,format=fmt){
 }
 function taste(arr){let gs=count(arr,b=>b.genre),pg=pages(arr),mr=meanRating(arr),era=count(arr,b=>b.publication?(b.publication<1800?'Before 1800':b.publication<1900?'1800–1899':String(Math.floor(b.publication/10)*10)+'s'):'Unknown').sort((a,b)=>a[0].localeCompare(b[0])),gr=groups(arr,b=>b.genre),ratings=arr.filter(x=>x.rating&&x.pages),long=[...arr].filter(b=>b.pages).sort((a,b)=>b.pages-a.pages).slice(0,10),high=[...arr].filter(x=>x.rating>=4.5).sort((a,b)=>b.rating-a.rating||b.date.localeCompare(a.date)).slice(0,20),yr=yearly(arr);return '<div class="stats">'+stat(pg.length?fmt(Math.round(avg(pg))):'—','Average length','Pages')+stat(pg.length?fmt(Math.max(...pg)):'—','Longest book','Pages')+stat(pg.length?fmt(Math.min(...pg)):'—','Shortest book','Pages')+stat(fmt(arr.filter(b=>b.rating===5).length),'Five-star books','Personal rating')+stat(fmt(arr.filter(b=>b.review.trim()).length),'Reviewed books','My own writing')+'</div><div class="grid">'+card('Genres & literary form','Novels, short stories, and other literary forms.',genreGroupedBars(arr,books=>[books.length]))+card('Book length distribution','Edition page counts; missing counts excluded.',hist(lengthBins(arr),null,palette[2]))+card('Do longer books get higher ratings?','Each point is a book with known pages and a personal rating. Click a point to open the record.',canvasChart('scatter',ratings.map(b=>[b.pages,b.rating,b.title,gColor(b.genre),b.id]),{label:'Scatterplot of book pages versus personal star ratings',xMax:Math.ceil(Math.max(...pg,1)/100)*100}),'wide')+card('Average rating by genre','Only rated books; 5-star scale.',genreGroupedBars(arr,books=>[meanRating(books),books.filter(b=>b.rating).length+' rated'],5,v=>v.toFixed(2)),'narrow')+card('Pages by genre','Total page volume.',genreGroupedBars(arr,books=>[sum(pages(books))]))+card('Mean length by genre','Average page count among books with known length.',genreGroupedBars(arr,books=>[avg(pages(books))],null,v=>fmt(Math.round(v))))+card('Original publication period','',publicationTimeline(arr),'wide')+card('Rating over time','Average of ratings given to books finished that year; excludes unrated.',bars(yr.map(([y])=>[y,meanRating(arr.filter(x=>year(x)===y))]).filter(x=>x[1]!==null),'year',palette[1],5,v=>v.toFixed(2)),'narrow')+card('Review habit','Number of reviewed books by reading year.',hist(yr.map(([y])=>[y,arr.filter(x=>year(x)===y&&x.review.trim()).length]),'year',palette[3]))+card('Review coverage','Share of finished books with a written review, by year.',bars(yr.map(([y,n])=>[y,pct(arr.filter(x=>year(x)===y&&x.review.trim()).length,n)]),'year',palette[3],100,v=>v+'%'))+'</div>'+section('Longest reads')+'<div class="book-strip">'+long.map(bookCard).join('')+'</div>'+section('Five-star shelf')+'<div class="book-strip">'+(high.length?high.map(bookCard).join(''):empty('No five-star books in this selection.'))+'</div>'}
 function library(arr){const sorted=[...arr].sort((a,b)=>{if(sort==='title')return a.title.localeCompare(b.title);if(sort==='author')return a.author.localeCompare(b.author);if(sort==='rating')return (b.rating||0)-(a.rating||0)||b.date.localeCompare(a.date);if(sort==='pages')return (b.pages||0)-(a.pages||0);if(sort==='old')return a.date.localeCompare(b.date);return b.date.localeCompare(a.date)});const size=30;page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(sorted.length/size)-1)));const visible=sorted.slice(page*size,(page+1)*size);return '<div class="library-tools"><div><strong>'+fmt(arr.length)+(arr.length===1?' book':' books')+'</strong> <span class="muted">Select a book to read or edit its record.</span></div><div class="shelf-switch"><button class="small outline '+(libraryMode==='covers'?'selected':'')+'" data-library-mode="covers">Covers</button><button class="small outline '+(libraryMode==='table'?'selected':'')+'" data-library-mode="table">Table</button></div><label>Sort by <select id="sort"><option value="date-desc">Most recent</option><option value="old">Oldest read</option><option value="title">Title</option><option value="author">Author</option><option value="rating">Rating</option><option value="pages">Page count</option></select></label></div>'+(visible.length?(libraryMode==='covers'?'<div class="shelf-grid">'+visible.map(bookCard).join('')+'</div>':'<div class="table-wrap"><table><thead><tr><th>Book & author</th><th>Read date</th><th>Pages</th><th>Rating</th><th>Genre</th><th>Countries</th><th>Original language</th><th>Translator</th><th>Themes &amp; moods</th><th>Review</th></tr></thead><tbody>'+visible.map(b=>'<tr data-book="'+esc(b.id)+'" tabindex="0"><td><div class="table-book">'+coverMarkup(b,0)+'<div><span class="title">'+esc(b.title)+'</span><span class="author">'+esc(b.author)+'</span>'+inventoryMark(b)+'</div></div></td><td>'+esc(b.date||'—')+'</td><td>'+esc(b.pages||'—')+'</td><td style="color:#993d4a;white-space:nowrap">'+esc(b.rating?b.rating+' ★':'—')+'</td><td>'+esc(b.genre||'Unknown')+'</td><td>'+esc((b.countries||[]).join(', ')||'Unknown')+'</td><td>'+esc(b.language||'Unknown')+'</td><td>'+esc(b.translator||'—')+'</td><td><div class="book-tags">'+(tagChips(b)||'—')+'</div></td><td>'+(b.review.trim()?'Written':'—')+'</td></tr>').join('')+'</tbody></table></div>')+'<div class="page-control"><button class="small outline" data-page="-1" '+(page===0?'disabled':'')+'>Previous</button><span>Page '+(page+1)+' of '+Math.max(1,Math.ceil(sorted.length/size))+'</span><button class="small outline" data-page="1" '+((page+1)*size>=sorted.length?'disabled':'')+'>Next</button></div>':empty('No books match these filters.'))}
-function metadata(arr){const n=arr.length,fields=[['Reading date',arr.filter(b=>b.date).length],['Number of pages',arr.filter(b=>b.pages).length],['Personal rating',arr.filter(b=>b.rating).length],['Written review',arr.filter(b=>b.review.trim()).length],['Assigned genre (draft)',arr.filter(b=>b.genre&&b.genre!=='Unknown').length],['Author geography (draft)',arr.filter(b=>b.countries?.length).length],['Original language (draft)',arr.filter(b=>b.language&&b.language!=='Unknown').length],['Edition language (draft)',arr.filter(b=>b.editionLanguage).length],['Original publication year',arr.filter(b=>b.publication>0).length],['Saved cover art',arr.filter(b=>safeCoverURL(b.coverUrl)||typeof atlasCoverHints!=='undefined'&&atlasCoverHints[String(b.id)]).length],['Translator recorded (all books)',arr.filter(b=>b.translator).length]];const incomplete=arr.filter(b=>enrichmentIssues(b).length);return '<div class="grid">'+card('Data completeness','Share of the selected records with a populated field.',fields.map(([f,v])=>'<div class="quality-row"><span>'+esc(f)+'</span><div class="track"><div style="width:'+pct(v,n)+'%"></div></div><strong>'+fmt(v)+'/'+fmt(n)+'</strong></div>').join(''),'wide')+card('Update & back up','Import a fresh Goodreads export, download all enriched fields, or restore a personal backup. Edits are saved to the site itself.','<div class="actions"><button id="importBtn" class="primary">Import CSV / JSON</button><button id="exportCsv" class="outline">Export CSV</button><button id="exportJson" class="outline">Backup JSON</button></div><ul class="meta-list"><li>Import keeps only completed books and matches Goodreads Book IDs.</li><li>Goodreads imports update shelf facts; existing enrichment is retained for matched records.</li><li>JSON backups include edits and reviews.</li><li>My edits are saved permanently and show on every device. Saving needs the owner sign-in at the bottom of the page.</li></ul>','narrow')+card('Genre taxonomy','The mutually exclusive primary categories used by these charts.','<ul class="meta-list">'+genres.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul><div class="muted">Novellas are grouped with novels; individual short stories and collections share Short Stories. Literary non-fiction includes memoir, biography-in-prose, literary essay collections, and narrative reportage. Essays & general non-fiction covers analytical essays and other non-literary works; graphic books use Graphic novels. Hybrid works use the best-fit primary category.</div>')+card('Enrichment queue','Books with missing country, language, genre or translator where a translated edition is identified.','<p><strong>'+fmt(incomplete.length)+'</strong> books in the current selection need at least one field.</p><div class="bar-list">'+incomplete.map(b=>'<button class="outline queue-item" data-book="'+esc(b.id)+'"><span><strong>'+esc(b.title)+'</strong><small>'+esc(b.author)+'</small></span><span class="queue-issues">'+esc(enrichmentIssues(b).join(' · '))+'</span></button>').join('')+'</div>')+'</div>'}
+function knownField(value){
+ return listify(value).some(v=>v!=null&&!/^(?:unknown|unassigned|not assigned|n\/a|[-—–]?|none|null|undefined)$/i.test(String(v).trim()));
+}
+function completenessRows(arr){
+ const read=arr.filter(hasRead),translated=arr.filter(b=>b.translation==='Translated');
+ const covered=b=>!!(safeCoverURL(b.coverUrl)||atlasCoverHints[b.id]?.url||atlasCoverHints[b.inventoryId]?.url||coverCache[coverIdentity(b)]?.url);
+ const fields=[
+  ['Reading date',b=>knownField(b.date),read],
+  ['Number of pages',b=>Number(b.pages)>0],
+  ['Personal rating',b=>Number(b.rating)>0,read],
+  ['Written review',b=>!!String(b.review??'').trim(),read],
+  ['Assigned genre',b=>knownField(b.genre)],
+  ['Author geography',b=>knownField(b.countries)],
+  ['Original language',b=>knownField(b.language)],
+  ['Edition language',b=>knownField(b.editionLanguage)],
+  ['Original publication year',b=>Number(b.publication)>0],
+  ['Saved cover art',covered],
+  ['Translator (translated books)',b=>knownField(b.translator),translated]
+ ];
+ return fields.map(([label,test,scope=arr])=>({label,count:scope.filter(test).length,total:scope.length}));
+}
+function completeness(arr){
+ if(!arr.length)return '<p>No books match these filters.</p>';
+ return completenessRows(arr).map(({label,count,total})=>{
+  const width=total?100*count/total:0;
+  return '<div class="quality-row"><span>'+esc(label)+'</span><div class="track" aria-hidden="true"><div style="width:'+width+'%"></div></div><strong>'+(total?fmt(count)+' / '+fmt(total):'N/A')+'</strong></div>';
+ }).join('');
+}
+function metadata(arr){
+ return '<div class="grid">'+card('Data completeness','Counts follow the current filters. Dates read, ratings and reviews cover books I’ve read. Translator credits cover translated books.','<div id="coverageRows" aria-live="polite">'+completeness(arr)+'</div>','wide')+
+ card('Update & back up','Import a fresh Goodreads export, download all enriched fields, or restore a personal backup. Edits are saved to the site itself.','<div class="actions"><button id="importBtn" class="primary">Import CSV / JSON</button><button id="exportCsv" class="outline">Export CSV</button><button id="exportJson" class="outline">Backup JSON</button></div><ul class="meta-list"><li>Import keeps only completed books and matches Goodreads Book IDs.</li><li>Goodreads imports update shelf facts; existing enrichment is retained for matched records.</li><li>JSON backups include edits and reviews.</li><li>My edits are saved permanently and show on every device. Saving needs the owner sign-in at the bottom of the page.</li></ul>','narrow')+card('Genre taxonomy','The mutually exclusive primary categories used by these charts.','<ul class="meta-list">'+genres.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul><div class="muted">Novellas are grouped with novels; individual short stories and collections share Short Stories. Literary non-fiction includes memoir, biography-in-prose, literary essay collections, and narrative reportage. Essays & general non-fiction covers analytical essays and other non-literary works; graphic books use Graphic novels. Hybrid works use the best-fit primary category.</div>','full')+'</div>';
+}
+// Local saves, imports and filter changes already render from the merged catalog.
+// Also pick up updates made in another tab or on another device.
+let checkingDetails=false;
+async function refreshDetails(){
+ if(tab!=='metadata'||document.hidden||checkingDetails||saving||q('dialog[open]')||!initial.length)return;
+ checkingDetails=true;
+ const before=siteEdits,owner=token;
+ try{
+  let latest;
+  if(owner)latest=(await pullEdits()).edits;
+  else{
+   const response=await fetch('./edits.json',{cache:'no-store'});
+   if(!response.ok)return;
+   latest=await response.json();
+  }
+  if(tab!=='metadata'||before!==siteEdits||owner!==token||saving||q('dialog[open]')||!latest||Array.isArray(latest)||typeof latest!=='object')return;
+  if(JSON.stringify(latest)!==JSON.stringify(before)){
+   siteEdits=latest;rebuildBooks();filterOptions();render();
+  }
+ }catch{ /* Keep the current catalog if the network is unavailable. */ }
+ finally{checkingDetails=false}
+}
+window.addEventListener('focus',refreshDetails);
+document.addEventListener('visibilitychange',refreshDetails);
+setInterval(refreshDetails,60000);
+// Cover lookups can finish after leaving the bookshelf.
+let lastCoverCount=0;
+setInterval(()=>{
+ if(tab!=='metadata'||document.hidden||!$('coverageRows'))return;
+ const size=Object.keys(coverCache).length;
+ if(size===lastCoverCount)return;
+ lastCoverCount=size;
+ $('coverageRows').innerHTML=completeness(getFiltered());
+},3000);
+
 let authorMapActive=false,otherPick='',otherLocal='',otherView=[0,-34,1000,500];
 const spotlights={
  "motherhood": {
@@ -302,40 +367,41 @@ const spotlights={
  }
 };
 let spotlightKey='motherhood', outerCollection='read', spotCollection='all';
-function spotFromHash(){
- const key=location.hash.slice(1);
- return Object.hasOwn(spotlights,key)?key:null;
-}
-function openSpot(key){
- if(tab!=='spotlights'){
-  outerCollection=$('collection').value;
-  $('collection').value=spotCollection;
- }
- tab='spotlights';spotlightKey=key;page=0;
-}
-function setSpotAddress(key){
- const url=new URL(location.href);
- url.hash=key||'';
- history.replaceState(history.state,'',url);
-}
-function navigateAtlas(next){
+const sectionURLs={library:'bookshelf',overview:'in-numbers',world:'world-and-words',places:'places',taste:'form-and-taste',themes:'themes-and-moods',metadata:'library-details',archive:'archive'};
+function selectSection(next,key=spotlightKey){
  if(next==='spotlights'){
-  openSpot(spotlightKey);setSpotAddress(spotlightKey);
- }else{
-  if(tab==='spotlights'){
-   spotCollection=$('collection').value;
-   $('collection').value=outerCollection;
-   setSpotAddress('');
-  }
-  tab=next;
+  if(tab!=='spotlights'){outerCollection=$('collection').value;$('collection').value=spotCollection}
+  spotlightKey=key;
+ }else if(tab==='spotlights'){
+  spotCollection=$('collection').value;$('collection').value=outerCollection;
  }
- page=0;render();window.scrollTo({top:0,behavior:'smooth'});
+ tab=next;page=0;
 }
-window.addEventListener('hashchange',()=>{
- const key=spotFromHash();
- if(key){openSpot(key);render()}
- else if(tab==='spotlights')navigateAtlas('library');
-});
+function writeSection(home=false){
+ const url=new URL(location.href);
+ url.hash=home?'':tab==='spotlights'?spotlightKey:sectionURLs[tab];
+ if(url.href!==location.href)history.pushState(null,'',url);
+}
+function navigateAtlas(next,key=spotlightKey){
+ selectSection(next,key);writeSection();render();
+ if(next==='metadata')refreshDetails();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function restoreSection(event){
+ const hash=location.hash.slice(1);
+ if(Object.hasOwn(spotlights,hash))selectSection('spotlights',hash);
+ else if(hash==='spotlights')selectSection('spotlights','motherhood');
+ else selectSection(Object.keys(sectionURLs).find(k=>sectionURLs[k]===hash||k===hash)||'library');
+ render();
+ if(tab==='metadata'&&event)refreshDetails();
+}
+window.addEventListener('hashchange',event=>{if(initial.length)restoreSection(event)});
+if($('atlasHome'))$('atlasHome').onclick=()=>{
+ selectSection('library');writeSection(true);
+ sort='date-desc';libraryMode='covers';
+ $('clear').click();
+ window.scrollTo({top:0,behavior:'smooth'});
+};
 function spotEntries(rows,key){
  const byID=new Map(rows.map(b=>[b.inventoryId||b.id,b]));
  return spotlights[key].entries.map(([id,note])=>[byID.get(id),note]).filter(([book])=>book);
@@ -356,7 +422,7 @@ function spotlightPage(rows){
 document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-spotlight]');
  if(!btn)return;
- openSpot(btn.dataset.spotlight);setSpotAddress(spotlightKey);render();
+ selectSection('spotlights',btn.dataset.spotlight);writeSection();render();
  q('[data-spotlight="'+spotlightKey+'"]').focus({preventScroll:true});
 });
 
@@ -374,7 +440,7 @@ function render(){
  q('.hero .kicker').textContent='Ludovica’s reading archive';
  const allMatching=getFiltered();
  filtered=tab==='spotlights'?spotEntries(allMatching,spotlightKey).map(([b])=>b):allMatching;
- chartIndex=0;canvasJobs=[];const [heading,intro]=tabInfo[tab];$('pageTitle').innerHTML=esc(heading.replace(/\.$/,''))+'<span>.</span>';$('pageIntro').textContent=intro;$('pageIntro').hidden=!intro;let yrs=[...new Set(filtered.map(year).filter(y=>y!=='Undated'))].sort();$('period').textContent=yrs.length?yrs.length===1?yrs[0]:yrs[0]+'–'+yrs.at(-1):'No dates';inventorySummary(filtered);q('.year-stamp').hidden=tab==='spotlights';q('.filterbar').hidden=tab==='archive';q('.filter-summary').hidden=tab==='archive';if(tab==='archive')$('period').textContent='2021–2024';qa('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const beyond=filtered.length?'':outsideResults();$('content').innerHTML=beyond||({spotlights:spotlightPage,overview:selectionOverview,world,places:placesPage,taste,library,metadata,themes:themesPage,archive}[tab])(allMatching);if(tab==='overview'&&!beyond)q('.hero .kicker').textContent+=' · '+$('period').textContent;
+ chartIndex=0;canvasJobs=[];const [heading,intro]=tabInfo[tab];$('pageTitle').innerHTML=esc(heading.replace(/\.$/,''))+'<span>.</span>';$('pageIntro').textContent=intro;$('pageIntro').hidden=!intro;let yrs=[...new Set(filtered.map(year).filter(y=>y!=='Undated'))].sort();$('period').textContent=yrs.length?yrs.length===1?yrs[0]:yrs[0]+'–'+yrs.at(-1):'No dates';inventorySummary(filtered);q('.year-stamp').hidden=tab==='spotlights';q('.filterbar').hidden=tab==='archive';q('.filter-summary').hidden=tab==='archive';if(tab==='archive')$('period').textContent='2021–2024';qa('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const beyond=filtered.length||tab==='metadata'?'':outsideResults();$('content').innerHTML=beyond||({spotlights:spotlightPage,overview:selectionOverview,world,places:placesPage,taste,library,metadata,themes:themesPage,archive}[tab])(allMatching);if(tab==='overview'&&!beyond)q('.hero .kicker').textContent+=' · '+$('period').textContent;
  if(beyond)$('showMatches').onclick=showMatches;if($('sort')){$('sort').value=sort;$('sort').onchange=e=>{sort=e.target.value;page=0;render()}}requestAnimationFrame(()=>canvasJobs.forEach(drawCanvas));initPlaces();initCovers($('content'))}
 function openEditor(id,fresh){const b=fresh||books.find(x=>String(x.id)===String(id));if(!b)return;editing=b.id;editNew=!!fresh;q('#editor .kicker').textContent=fresh?'NEW BOOK':'BOOK RECORD';$('editSave').textContent=fresh?'Add book':'Save changes';$('removeBook').hidden=!!fresh||!b.id.startsWith('added-');$('goodreadsLink').hidden=b.id.startsWith('added-');editBase=structuredClone(b);say('editMsg','');$('editTitle').textContent=fresh?'Add a book':b.title;$('editAuthor').textContent=b.author;$('goodreadsLink').href=safeUrl(b.sourceUrl);const field=(label,key,type='text',val=b[key]??'')=>'<label>'+esc(label)+'<input id="edit-'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' value="'+esc(val)+'"></label>';const sel=(label,key,opts)=>'<label>'+esc(label)+'<select id="edit-'+key+'">'+opts.map(v=>'<option value="'+esc(v)+'" '+(v===b[key]?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
 $('editFields').innerHTML=field('Title','title')+field('Author','author')+sel('Reading status','readingStatus',['Read','Unread'])+field('Date read','date','date')+field('Pages','pages','number')+field('My rating (0–5)','rating','number')+field('Original publication year','publication','number')+sel('Genre','genre',[...new Set([...genres,b.genre||'Unknown'])])+field('Author countries (separate with ; )','countries','text',(b.countries||[]).join('; '))+field('Original language','language')+field('Edition language','editionLanguage')+field('Translator(s), separate with ;','translator')+sel('Translation status','translation',['Unknown','Translated','Original language'])+field('Publisher','publisher')+field('Edition year','editionYear','number')+field('Cover image URL (optional override)','coverUrl');
@@ -451,7 +517,7 @@ function normalize(b){
  b={...b,places:(Array.isArray(b.places)?b.places:placeSeeds[b.id]||[]).filter(p=>Array.isArray(p)&&placeKeys.includes(p[0])).map(([k,n])=>[k,String(n||'')])};return enrichSweep(bookTypography(normalizeAtlasTags(enrichBook({...b,id:String(b.id),title:String(b.title||''),author:String(b.author||''),review:String(b.review||''),date:String(b.date||''),countries:listify(b.countries),genre:normalizeGenre(b.genre),language:b.language||'Unknown',editionLanguage:b.editionLanguage||'',translator:b.translator||'',translation:b.translation||'Unknown',metadataStatus:b.metadataStatus||'Draft',sourceUrl:b.sourceUrl||(/^(physical|digital|ebook|added)-/.test(String(b.id))?'':'https://www.goodreads.com/book/show/'+b.id)}))))}
 function csvBook(row,existing){const n=v=>v&&Number.isFinite(Number(v))?Number(v):null;const id=String(row['Book Id']);let raw={id,readingStatus:'Read',title:row.Title||'',author:row.Author||'',date:(row['Date Read']||'').replaceAll('/','-'),added:(row['Date Added']||'').replaceAll('/','-'),pages:n(row['Number of Pages']),rating:n(row['My Rating'])||null,publication:n(row['Original Publication Year']),editionYear:n(row['Year Published']),publisher:row.Publisher||'',binding:row.Binding||'',isbn:(row.ISBN13||row.ISBN||'').replace(/[^0-9X]/g,''),readCount:n(row['Read Count'])||1,additional:row['Additional Authors']||'',review:(row['My Review']||'').replace(/<br\s*\/?>/gi,'\n'),shelves:row.Bookshelves||'',sourceUrl:'https://www.goodreads.com/book/show/'+id};return normalize({...existing,...raw,genre:existing?.genre||(String(row.Bookshelves).includes('poetry')?'Poetry':'Unknown'),countries:existing?.countries||[],language:existing?.language||'Unknown',editionLanguage:existing?.editionLanguage||'',translator:existing?.translator||'',translation:existing?.translation||'Unknown'})}
 $('import').onchange=async e=>{let file=e.target.files[0];if(!file)return;if(!token){e.target.value='';signIn(()=>toast('Signed in. Choose the file again to import it.'));return}try{let txt=await file.text(),data;if(file.name.toLowerCase().endsWith('.json')){data=JSON.parse(txt);if(!Array.isArray(data)||!data.length||!data.every(b=>b.id&&b.title&&b.author))throw Error('Not a Reading Atlas backup.');data=withInventory(data)}else{let parsed=parseCSV(txt);if(!parsed.length||!('Book Id' in parsed[0])||!('Exclusive Shelf' in parsed[0]))throw Error('Choose the original Goodreads library export or a Reading Atlas JSON backup.');let lookup=new Map(books.map(b=>[String(b.id),b]));data=parsed.filter(x=>x['Exclusive Shelf']==='read').map(x=>csvBook(x,lookup.get(String(x['Book Id']))));if(!data.length)throw Error('No Read-shelf books found.');data=mergeRead(data)}if(!confirm('Update this archive with '+data.length+' books? This changes the public site. Export a JSON backup first to keep a copy of the current records.'))return;toast('Saving…');await commitEdits('Import '+file.name,listChanges(data,books));filterOptions();page=0;render();toast('Imported '+data.length+' books.')}catch(err){toast('Import failed: '+err.message)}finally{e.target.value=''}};
-document.addEventListener('click',e=>{const mc=e.target.closest('[data-map-country]');if(mc){const c=mc.dataset.mapCountry;if(tab==='places'){choosePlace(c);return}$('country').value=$('country').value===c?'':c;page=0;render();return}const pt=e.target.closest('[data-timeline]');if(pt){const val=pt.dataset.timeline;timelinePick=(val==='clear'||String(timelinePick)===val)?null:val;render();return}const lm=e.target.closest('[data-library-mode]');if(lm){libraryMode=lm.dataset.libraryMode;render();return}const b=e.target.closest('button[data-tab]');if(b){navigateAtlas(b.dataset.tab);return}const pair=e.target.closest('[data-tag-pair]');if(pair&&pair.matches('.tag-cell')&&pair.dataset.tagTwoKey==='year'){showThemeYear(pair);return}if(pair){$(pair.dataset.tagPair).value=pair.dataset.tagOne;$(pair.dataset.tagTwoKey).value=pair.dataset.tagTwo;tab='library';page=0;render();window.scrollTo({top:0,behavior:'smooth'});return}const f=e.target.closest('[data-filter]');if(f){setFilter(f.dataset.filter,f.dataset.value);return}const book=e.target.closest('[data-book]');if(book){openEditor(book.dataset.book);return}const p=e.target.closest('[data-page]');if(p&&!p.disabled){page+=Number(p.dataset.page);render();q('.library-tools')?.scrollIntoView({behavior:'smooth'});return}if(e.target.closest('#importBtn'))$('import').click();if(e.target.closest('#exportCsv')||e.target.closest('#exportTop'))exportCSV();if(e.target.closest('#exportJson'))exportJSON()});
+document.addEventListener('click',e=>{const mc=e.target.closest('[data-map-country]');if(mc){const c=mc.dataset.mapCountry;if(tab==='places'){choosePlace(c);return}$('country').value=$('country').value===c?'':c;page=0;render();return}const pt=e.target.closest('[data-timeline]');if(pt){const val=pt.dataset.timeline;timelinePick=(val==='clear'||String(timelinePick)===val)?null:val;render();return}const lm=e.target.closest('[data-library-mode]');if(lm){libraryMode=lm.dataset.libraryMode;render();return}const b=e.target.closest('button[data-tab]');if(b){navigateAtlas(b.dataset.tab);return}const pair=e.target.closest('[data-tag-pair]');if(pair&&pair.matches('.tag-cell')&&pair.dataset.tagTwoKey==='year'){showThemeYear(pair);return}if(pair){$(pair.dataset.tagPair).value=pair.dataset.tagOne;$(pair.dataset.tagTwoKey).value=pair.dataset.tagTwo;navigateAtlas('library');return}const f=e.target.closest('[data-filter]');if(f){setFilter(f.dataset.filter,f.dataset.value);return}const book=e.target.closest('[data-book]');if(book){openEditor(book.dataset.book);return}const p=e.target.closest('[data-page]');if(p&&!p.disabled){page+=Number(p.dataset.page);render();q('.library-tools')?.scrollIntoView({behavior:'smooth'});return}if(e.target.closest('#importBtn'))$('import').click();if(e.target.closest('#exportCsv')||e.target.closest('#exportTop'))exportCSV();if(e.target.closest('#exportJson'))exportJSON()});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-filter]')){e.preventDefault();setFilter(e.target.dataset.filter,e.target.dataset.value);return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('svg [data-map-country]')){e.preventDefault();const c=e.target.dataset.mapCountry;if(tab==='places'){choosePlace(c);return}$('country').value=$('country').value===c?'':c;page=0;render();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-book]')){e.preventDefault();openEditor(e.target.dataset.book)}});
 for(const k of ['year','genre','country','language','rating','theme','mood'])$(k).onchange=()=>{page=0;render()};$('search').oninput=()=>{page=0;render()};$('clear').onclick=()=>{placePick=localPick='';$('collection').value=tab==='spotlights'?'all':'read';$('copyOwner').value=$('copyLocation').value='';for(const k of ['year','genre','country','language','rating','theme','mood','search'])$(k).value='';page=0;render()};let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>canvasJobs.forEach(drawCanvas),150)});
 (async()=>{
@@ -461,7 +527,7 @@ for(const k of ['year','genre','country','language','rating','theme','mood'])$(k
   const [data,edits]=await Promise.all([load('./books.json'),load('./edits.json').catch(()=>null)]);
   initial=[...data,...physicalTitles,...digitalTitles,...ebookTitles].map(normalize);
   siteEdits=edits||{};readLocalEdits();rebuildBooks();
-  filterOptions();if(spotFromHash())openSpot(spotFromHash());render();
+  filterOptions();restoreSection();
   if(!edits&&!token)toast('The latest edits did not load. Reload the page to try again.');
  }catch(e){$('content').innerHTML=empty('Unable to load the archive. Please reload the page.');return}
  // The public copy can lag a few minutes behind a save; the owner always sees the newest one.
