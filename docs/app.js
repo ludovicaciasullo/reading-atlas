@@ -412,6 +412,10 @@ const spotlights={
     "Reading the journals of her father, the poet Steve Abbott, Alysia revisits the San Francisco childhood the two of them shared."
    ],
    [
+    "physical-127",
+    "Bechdel draws her conversations with her mother alongside her reading of the psychoanalyst Donald Winnicott, and puts her own years in therapy on the page."
+   ],
+   [
     "ebook-2232",
     "Offutt sorts through the hundreds of books his late father wrote, most of them pornography, and remembers growing up in the house where he wrote them."
    ],

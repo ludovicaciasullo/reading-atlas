@@ -42,7 +42,7 @@ async function findCover(b){
  for(const d of (data?.docs||[]).filter(d=>d.cover_i&&titleAuthorMatch(b,d.title,d.author_name))){const url='https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg?default=false';if(await coverImg(url))return {url,label:coverLabel+' · Open Library'}}
  return null;
 }
-function displayCover(el,res){if(!el.isConnected)return;const status=el.querySelector('.cover-status');if(res){const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';img.src=res.url;img.onerror=()=>{img.remove();if(status)status.textContent='Cover unavailable'};el.appendChild(img);el.title=res.label;if(status)status.remove()}else{el.title='No matching catalog cover found. You can edit the record and supply a cover URL.';if(status)status.textContent='Cover unavailable'}}
+function displayCover(el,res){if(!el.isConnected)return;const status=el.querySelector('.cover-status');if(res){const img=document.createElement('img');img.alt='';img.referrerPolicy='no-referrer';const big=el.closest('.editor-cover')?res.url.replace(/^(https:\/\/covers\.openlibrary\.org\/.*)-M\.jpg/,'$1-L.jpg'):res.url;img.src=big;img.onerror=()=>{if(big!==res.url&&img.src===big){img.src=res.url;return}img.remove();if(status)status.textContent='Cover unavailable'};el.appendChild(img);el.title=res.label;if(status)status.remove()}else{el.title='No matching catalog cover found. You can edit the record and supply a cover URL.';if(status)status.textContent='Cover unavailable'}}
 function queueCover(el){
   const b=books.find(b=>String(b.id)===el.dataset.coverBook);if(!b)return;
   const key=coverIdentity(b);if(!coverPending.has(key)){let resolve;const promise=new Promise(r=>resolve=r);coverPending.set(key,promise);coverJobs.push({b,key,resolve});pumpCovers()}
