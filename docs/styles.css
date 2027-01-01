@@ -387,3 +387,4 @@ dialog label.owner-local[hidden]{display:none}
 .spot-choices small{font-size:12px}
 @media(max-width:1050px){.spot-choices{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.spot-choices{gap:7px}.spot-choices button{padding:11px 12px;gap:8px}.spot-choices strong{font-size:16px}.spot-choices span,.spot-choices small{display:none}}
+.spot-choices{margin-top:24px}

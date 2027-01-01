@@ -77,7 +77,7 @@ function inventoryFilters(){
 }
 function inventorySummary(arr){
  const copies=arr.flatMap(selectedCopies),read=arr.filter(hasRead).length;
- $('inventoryBar').hidden=tab==='archive';
+ $('inventoryBar').hidden=tab==='archive'||tab==='spotlights';
  const parts=[fmt(arr.length)+(arr.length===1?' book':' books'),fmt(read)+' read',fmt(arr.length-read)+' unread',fmt(copies.length)+' physical '+(copies.length===1?'copy':'copies')];
  if(!digitalView()&&arr.some(digitalOwned))parts.push(fmt(arr.filter(digitalOwned).length)+' digital');
  $('filteredText').textContent=parts.join(' · ');
