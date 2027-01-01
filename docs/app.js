@@ -268,6 +268,26 @@ const spotlights={
    [
     "ebook-1038",
     "From pregnancy apps to targeted ads, Hess tracks how much of her experience of having a baby is shaped by what appears on her screen."
+   ],
+   [
+    "48759583",
+    "Ernaux returns to 1963, when she was a student looking for a way to end a pregnancy in a country where abortion was a crime."
+   ],
+   [
+    "ebook-1084",
+    "Lattanzi tells the story of trying to have a child, including the thoughts she was most ashamed to say out loud."
+   ],
+   [
+    "ebook-683",
+    "Frizzell looks back on the years when every choice about work, love and where to live seemed to hide the same question about having a baby."
+   ],
+   [
+    "ebook-554",
+    "Manguso kept a diary for twenty-five years out of fear of losing time, until having a son changed what she needed to remember."
+   ],
+   [
+    "ebook-1382",
+    "Reading Ferrante, Lispector and Ernaux, Cavarero looks at the unsettling side of the maternal body that philosophy has preferred to ignore."
    ]
   ]
  },
@@ -312,6 +332,10 @@ const spotlights={
     "In remembering his friends Rocco Carbone and Pia Pera, Trevi sketches the young writer he was in their company."
    ],
    [
+    "ebook-236",
+    "Trevi’s years of apprenticeship in Rome come back through the photographer Arturo Patten, the poet Amelia Rosselli and the critic Cesare Garboli."
+   ],
+   [
     "digital-243",
     "Trying to write about Hervé Guibert’s diaries and fiction, Zambreno borrows his methods to record her own pregnancy and the daily interruptions of illness and care."
    ],
@@ -322,6 +346,30 @@ const spotlights={
    [
     "ebook-1811",
     "Laing travels across America in the footsteps of six writers who drank, returning along the way to the alcoholism she grew up around."
+   ],
+   [
+    "ebook-2375",
+    "Mead has reread Middlemarch since she was a teenager, and following George Eliot’s life helps her take stock of her own."
+   ],
+   [
+    "ebook-756",
+    "Nersessian writes an essay for each of Keats’s great odes, and a love story of her own begins to show between the lines."
+   ],
+   [
+    "ebook-2267",
+    "Choosing paintings for a Munch exhibition, Knausgaard keeps coming back to his own doubts about what it takes to make something new."
+   ],
+   [
+    "ebook-471",
+    "Malcolm sets out to study the biographers of Sylvia Plath and ends up examining her own reasons for taking sides."
+   ],
+   [
+    "ebook-977",
+    "After a breakup, Laing walks the length of the Ouse, the river where Virginia Woolf drowned, with Woolf’s books for company."
+   ],
+   [
+    "ebook-1297",
+    "Miller looks to the life of the fish scientist David Starr Jordan for a way out of her own despair, then discovers what else he believed."
    ],
    [
     "49333965",
@@ -362,6 +410,30 @@ const spotlights={
    [
     "ebook-713",
     "Reading the journals of her father, the poet Steve Abbott, Alysia revisits the San Francisco childhood the two of them shared."
+   ],
+   [
+    "ebook-2232",
+    "Offutt sorts through the hundreds of books his late father wrote, most of them pornography, and remembers growing up in the house where he wrote them."
+   ],
+   [
+    "ebook-2755",
+    "Clearing her aunt’s apartment, Stepanova begins a family history that keeps turning into a question about why she wants to write one."
+   ],
+   [
+    "ebook-1699",
+    "Petrowskaja travels after the traces of her scattered family, starting from a great-grandmother whose name nobody remembers for certain."
+   ],
+   [
+    "ebook-746",
+    "Almost twenty years after his father was murdered in Medellín, Abad writes down what it was like to be so loved by him."
+   ],
+   [
+    "ebook-1605",
+    "After decades of near silence, Faludi goes to Budapest to know the parent who has written to say she is now a woman."
+   ],
+   [
+    "ebook-1780",
+    "A stranger posts a honeymoon photograph of Ypi’s grandmother, and the search for the woman in it leads through archives across Europe."
    ]
   ]
  }
