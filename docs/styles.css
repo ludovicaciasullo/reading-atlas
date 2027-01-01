@@ -242,21 +242,20 @@ nav button{padding:10px 0;letter-spacing:.045em}
 nav button.active{font-weight:750}
 #exportTop{border:0;border-bottom:1px solid;padding:6px 0}
 main{padding-inline:var(--gutter);max-width:1580px}
-.hero{padding:clamp(40px,5vw,80px) 0;align-items:center;border-color:var(--ink)}
+.hero{padding:clamp(26px,3vw,46px) 0;align-items:center;border-color:var(--ink)}
 .hero>div:first-child{min-width:0}
 .kicker{margin:0 0 21px;color:var(--muted);letter-spacing:.11em}
 h1,h2,h3,.card h2,.section-title h2,.place-list strong,.place-story strong,.spot-choices strong,.spot-body>strong,.review-card h3,.year-title strong,.year-stamp strong,.stat .num,.book-title{
  font-family:var(--display);font-weight:680;letter-spacing:-.035em;color:var(--ink)}
-h1{font-size:clamp(56px,7.7vw,124px);line-height:.93;letter-spacing:-.055em;font-weight:800;text-wrap:balance;margin-bottom:0}
+h1{font-size:clamp(40px,4.4vw,68px);line-height:1;letter-spacing:-.055em;font-weight:800;text-wrap:balance;margin-bottom:0}
 .hero #pageIntro,.card .desc,.spot-intro,.spot-note,.review-card p,.book-author,.spot-author,.place-story,.year-title span{font-family:var(--serif);line-height:1.4}
-.hero #pageIntro{font-size:clamp(19px,1.65vw,26px);margin-top:20px;max-width:40em;color:#40403f}
+.hero #pageIntro{font-size:clamp(17px,1.4vw,21px);margin-top:12px;max-width:40em;color:#40403f}
 .year-stamp{border:0;padding:0}
-.year-stamp strong{font-size:clamp(24px,2.5vw,40px)}
+.year-stamp strong{font-size:clamp(20px,1.8vw,28px)}
 #heroBooks{display:none}
 body[data-view=overview] .year-stamp{display:none}
 body[data-view=overview] .hero>div:first-child{flex:1}
-body[data-view=overview] h1{max-width:7.4em;font-size:clamp(70px,9vw,148px)}
-body[data-view=overview] #heroBooks:not(:empty){display:flex;align-items:center;justify-content:center;isolation:isolate;flex:0 0 42%;background:var(--band);padding:clamp(25px,3vw,52px) 0}
+body[data-view=overview] #heroBooks:not(:empty){display:flex;align-items:center;justify-content:center;isolation:isolate;flex:0 0 30%;background:var(--band);padding:clamp(20px,2vw,32px) 0}
 #heroBooks button{width:30%;aspect-ratio:2/3;padding:0;border:0;background:none;position:relative;box-shadow:0 5px 16px #0002;transition:transform .25s}
 #heroBooks img{height:100%;width:100%;display:block;object-fit:cover}
 #heroBooks button:first-child{transform:rotate(-8deg);margin-right:-5%}
@@ -304,7 +303,7 @@ body[data-view=overview] #heroBooks:not(:empty){display:flex;align-items:center;
 @media(max-width:1260px){header{flex-wrap:wrap;gap:6px;position:static}nav{order:3;width:100%;flex-basis:100%;gap:22px}}
 @media(max-width:760px){
  .hero{align-items:flex-start;flex-direction:column;gap:24px;padding:34px 0 26px}
- .hero h1,body[data-view=overview] h1{font-size:clamp(49px,11.8vw,80px);max-width:none}
+ .hero h1{font-size:clamp(36px,9vw,52px)}
  body[data-view=overview] #heroBooks:not(:empty){width:100%;flex:auto;padding:22px 0}
  #heroBooks button{width:min(27%,110px)}
  .year-stamp{display:flex;gap:12px;align-items:baseline}
