@@ -86,10 +86,14 @@ header nav{gap:clamp(12px,1.4vw,24px);min-width:0}
 .tag-network{display:block;width:100%;max-height:720px;margin:8px 0 14px}
 .tag-network text{font-family:var(--display);font-size:13.5px;fill:var(--ink);font-weight:640;letter-spacing:-.015em;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
 .tag-network .node-count{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.04em;fill:var(--muted)}
-.tag-network line.across{stroke:#77776f;opacity:0}
+.tag-network [data-link]{stroke-width:var(--w);transition:opacity .15s,stroke-width .15s}
+.tag-network line.across{stroke:#8f8f87;opacity:.34}
+.tag-network .link-hit{stroke:transparent;stroke-width:11px}
+.tag-network .hot,.tag-network.focused [data-link].on{stroke-width:calc(var(--w)*1.7 + 1px)}
+.tag-network line.across.hot{opacity:.95;stroke:#55554f}
 .tag-network line,.tag-network g{transition:opacity .15s}
-.tag-network.focused line.inside:not(.on){opacity:.12}
-.tag-network.focused line.across.on{opacity:.8}
+.tag-network.focused [data-link]:not(.on){opacity:.1}
+.tag-network.focused line.across.on{opacity:.9;stroke:#6b6b64}
 .tag-network.focused g:not(.on){opacity:.28}
 .network-node{cursor:pointer;outline:none}
 .network-node circle{stroke:#fff;stroke-width:2.5px}
@@ -375,3 +379,11 @@ dialog label.owner-local[hidden]{display:none}
 .author-map #placeChoice{width:auto;min-width:min(100%,260px)}
 .also-owned{margin:0 0 22px;font-size:16px;line-height:1.5}
 .also-owned:empty{display:none}
+
+.spot-choices{grid-template-columns:repeat(3,1fr)}
+.spot-choices button{padding:14px 16px;gap:12px}
+.spot-choices strong{font-size:clamp(17px,1.5vw,22px)}
+.spot-choices span{font-size:15px}
+.spot-choices small{font-size:12px}
+@media(max-width:1050px){.spot-choices{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.spot-choices{gap:7px}.spot-choices button{padding:11px 12px;gap:8px}.spot-choices strong{font-size:16px}.spot-choices span,.spot-choices small{display:none}}

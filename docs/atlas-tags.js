@@ -314,28 +314,31 @@ function themeNetwork(arr){
  arrange(groups,ties.map(([a,b,n])=>[a,b,n/tieMax]),phone);
  groups.forEach(g=>g.items.forEach(x=>{x.x+=g.x;x.y+=g.y;x.group=g}));
  // Within a group, every theme's two strongest links and then the strongest overall.
- // Links to other groups appear only while a theme is pointed at.
+ // Links between groups are drawn faintly: every theme's two strongest links overall are always there.
  const own=x=>links.filter(l=>(l.a===x||l.b===x)&&l.a.group===l.b.group),shown=new Set(nodes.flatMap(x=>own(x).slice(0,2)));
  for(const l of links){if(shown.size>=30)break;if(l.a.group===l.b.group)shown.add(l)}
- for(const x of nodes)links.filter(l=>l.a===x||l.b===x).slice(0,4).forEach(l=>shown.add(l));
+ for(const x of nodes)links.filter(l=>l.a===x||l.b===x).slice(0,3).forEach(l=>shown.add(l));
  const e=extent(groups),w=Math.max(e.w+8,phone?360:860),h=e.h+8;
- const lines=[...shown].sort((a,b)=>a.n-b.n).map(({a,b,n})=>{const same=a.group===b.group;return '<line data-a="'+esc(a.label)+'" data-b="'+esc(b.label)+'" x1="'+a.x.toFixed(1)+'" y1="'+(a.y-15).toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+(b.y-15).toFixed(1)+'" class="'+(same?'inside" style="stroke:'+(a.group.ink||clusterGrey):'across')+'" stroke-width="'+(same?.9+2.8*n/linkMax:.8+2.4*n/linkMax).toFixed(2)+'"/>'}).join('');
+ const lines=[...shown].sort((a,b)=>a.n-b.n).map(({a,b,n})=>{const same=a.group===b.group;return '<line data-a="'+esc(a.label)+'" data-b="'+esc(b.label)+'" x1="'+a.x.toFixed(1)+'" y1="'+(a.y-15).toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+(b.y-15).toFixed(1)+'" class="'+(same?'inside':'across')+'" data-link style="'+(same?'stroke:'+(a.group.ink||clusterGrey)+';':'')+'--w:'+(same?.9+2.8*n/linkMax:.8+1.8*n/linkMax).toFixed(2)+'px"/><line class="link-hit" data-n="'+n+'" x1="'+a.x.toFixed(1)+'" y1="'+(a.y-15).toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+(b.y-15).toFixed(1)+'"/>'}).join('');
  const marks=nodes.map(x=>'<g role="button" tabindex="0" class="network-node" data-filter="theme" data-value="'+esc(x.label)+'" data-theme-node="'+esc(x.label)+'" aria-label="'+esc(x.label+': '+bookCount(x.count)+'. '+partnerText(x.label))+'"><rect x="'+(x.x-x.hw).toFixed(1)+'" y="'+(x.y-x.hh).toFixed(1)+'" width="'+(2*x.hw).toFixed(1)+'" height="'+(2*x.hh).toFixed(1)+'" fill="transparent"/><circle cx="'+x.x.toFixed(1)+'" cy="'+(x.y-15).toFixed(1)+'" r="'+x.r.toFixed(1)+'" style="fill:'+(x.group.ink||clusterGrey)+'"/><text x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+16).toFixed(1)+'" text-anchor="middle">'+esc(x.label)+'</text><text class="node-count" x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+30).toFixed(1)+'" text-anchor="middle">'+x.count+'</text></g>').join('');
  const rows=groups.flatMap(g=>[...g.items].sort((a,b)=>b.count-a.count)).map(x=>'<tr><th scope="row">'+esc(x.label)+'</th><td>'+x.count+'</td><td>'+(partners(x).slice(0,3).map(([y,n])=>esc(y.label)+' ('+n+')').join(', ')||'—')+'</td></tr>').join('');
  return '<svg class="tag-network" viewBox="'+[e.cx-w/2,e.cy-h/2,w,h].map(v=>v.toFixed(1)).join(' ')+'" role="group" aria-label="Themes grouped by how often they appear in the same book. Select a theme to filter the library.">'+lines+marks+'</svg><p class="network-note" data-network-note>'+networkHint+'</p><details class="network-list"><summary>See it as a list</summary><table><thead><tr><th scope="col">Theme</th><th scope="col">Books</th><th scope="col">Most often with</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
 }
-const networkHint='Bigger circles mean more books; thicker lines mean more books in common. Point at a theme to see its links to other groups, or select it to see its books.';
+const networkHint='Bigger circles mean more books; thicker lines mean more books in common. Point at a theme or a line to follow it, or select a theme to see its books.';
 function partnerText(t){const p=clusterPartners.get(t);return p?.with.length?'Most often with '+p.with.slice(0,4).map(([y,n])=>y+' ('+n+')').join(', ')+'.':'Never paired with another theme here.'}
 function focusTheme(target){
  const node=target?.closest?.('[data-theme-node]'),svg=q('.tag-network');if(!svg)return;
+ const hit=target?.classList?.contains('link-hit')?target:null,link=hit?.previousElementSibling;
+ svg.querySelectorAll('.hot').forEach(l=>l.classList.remove('hot'));
+ if(link){link.classList.add('hot');svg.classList.remove('focused');svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));q('[data-network-note]').innerHTML='<strong>'+esc(link.dataset.a)+' + '+esc(link.dataset.b)+'</strong> · '+bookCount(Number(hit.dataset.n))+' in common.';return}
  const note=q('[data-network-note]'),t=node?.dataset.themeNode;
  svg.classList.toggle('focused',!!t);
  const near=new Set([t]);
- svg.querySelectorAll('line').forEach(l=>{const on=!!t&&(l.dataset.a===t||l.dataset.b===t);l.classList.toggle('on',on);if(on)near.add(l.dataset.a).add(l.dataset.b)});
+ svg.querySelectorAll('[data-link]').forEach(l=>{const on=!!t&&(l.dataset.a===t||l.dataset.b===t);l.classList.toggle('on',on);if(on)near.add(l.dataset.a).add(l.dataset.b)});
  svg.querySelectorAll('[data-theme-node]').forEach(g=>g.classList.toggle('on',!!t&&near.has(g.dataset.themeNode)));
  if(t)note.innerHTML='<strong>'+esc(t)+'</strong> · '+bookCount(clusterPartners.get(t).count)+'. '+esc(partnerText(t));else note.textContent=networkHint;
 }
-document.addEventListener('pointerover',e=>{if(e.target.closest?.('.tag-network')||q('.tag-network.focused'))focusTheme(e.target)});
+document.addEventListener('pointerover',e=>{if(e.target.closest?.('.tag-network')||q('.tag-network.focused, .tag-network .hot'))focusTheme(e.target)});
 document.addEventListener('focusin',e=>{if(e.target.closest?.('[data-theme-node]')||q('.tag-network.focused'))focusTheme(e.target)});
 function themePhases(arr,yrs){
  return '<div class="phase-list">'+yrs.map(y=>{let rs=arr.filter(b=>year(b)===y),set=rs.filter(b=>b.themes.length),rank=themeTags.map(t=>[t,set.filter(b=>b.themes[0]===t).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||themeTags.indexOf(a[0])-themeTags.indexOf(b[0])).slice(0,3);return '<div class="phase-row"><strong>'+esc(y)+'</strong><div class="phase-tags">'+(rank.length?rank.map(([t,n])=>'<button '+dataTagPair('year',y,'theme','primary:'+t)+' class="phase-tag">'+esc(t)+' <b>'+n+'</b></button>').join(''):'<span class="muted">No primary themes</span>')+'</div></div>'}).join('')+'</div>';

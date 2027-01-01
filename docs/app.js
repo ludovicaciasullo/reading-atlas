@@ -1,13 +1,13 @@
 "use strict";
 const $=id=>document.getElementById(id), q=(s,r=document)=>r.querySelector(s), qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const palette=['#53654d','#a34d55','#c19b50','#607d8b','#a26a50','#887b9a','#b3a28c','#928e80','#536b79'];
-const genres=['Fiction · Novel','Fiction · Short Stories','Literary non-fiction','Essays & general non-fiction','Poetry','Graphic novels','Plays','Unknown'];
+const genres=['Fiction · Novel','Fiction · Short Stories','Literary non-fiction','Essays & general non-fiction','Diaries & letters','Poetry','Graphic novels','Plays','Unknown'];
 const isFiction=g=>typeof g==='string'&&(g==='Fiction'||g.startsWith('Fiction · '));
 const isNonFiction=g=>['Non-fiction','Literary non-fiction','Essays & general non-fiction'].includes(g);
 const genreParents=[['Fiction',isFiction],['Non-fiction',isNonFiction]];
 const genreChildLabel=g=>({'Literary non-fiction':'Literary non-fiction','Essays & general non-fiction':'Essays & general'}[g]||g.replace('Fiction · ',''));
 const normalizeGenre=g=>/^(?:Fiction\s*·\s*)?short stor(?:y(?: collection)?|ies(?: collection)?)$/i.test(String(g||'').trim())?'Fiction · Short Stories':/^non[ -]?fiction$/i.test(String(g||'').trim())?'Essays & general non-fiction':g||'Unknown';
-const genreColors={'Fiction':'#6f8664','Fiction · Novel':'#53654d','Fiction · Short Stories':'#a5b99a','Non-fiction':'#4e7889','Literary non-fiction':'#607d8b','Essays & general non-fiction':'#a8c4ce','Poetry':'#887b9a','Graphic novels':'#b3a28c','Plays':'#928e80','Unknown':'#536b79'};
+const genreColors={'Fiction':'#6f8664','Fiction · Novel':'#53654d','Fiction · Short Stories':'#a5b99a','Non-fiction':'#4e7889','Literary non-fiction':'#607d8b','Essays & general non-fiction':'#a8c4ce','Diaries & letters':'#c19b50','Poetry':'#887b9a','Graphic novels':'#b3a28c','Plays':'#928e80','Unknown':'#536b79'};
 const allYears=Array.from({length:9},(_,i)=>String(2018+i));
 const tabInfo={spotlights:['Spotlights.',''],places:['Sense of place.','Books shaped by a particular city, landscape or region.'],overview:['In numbers.',''],world:['Origins.','Authors’ countries, original languages, and the art of translation.'],themes:['Themes & moods.','The recurring ideas and emotional textures of my reading.'],archive:['Archive.','My original annual classifications and visualizations, 2021–2024.'],library:['Bookshelf.','Browse, search, read reviews, and edit my reading diary.'],metadata:['Library details.','']};
 let initial=[],books=[],tab='library',page=0,sort='date-desc',editing=null,editBase=null,editNew=false,saving=false,filtered=[],canvasJobs=[],queryTimer;
@@ -447,6 +447,704 @@ const spotlights={
    [
     "ebook-1256",
     "Aira imagines the German painter Rugendas crossing Argentina in the 1830s, until lightning on the pampas changes his face and the way he paints."
+   ],
+   [
+    "ebook-1857",
+    "While she cleans offices in Paris, Lucy Frost goes looking for the vanished river Bièvre and for a lost aunt, and comes close to a life in writing."
+   ]
+  ]
+ },
+ "blackness": {
+  "title": "Blackness",
+  "intro": "How race is seen, named and lived, by writers from Africa, Europe, the Caribbean and the United States.",
+  "entries": [
+   [
+    "51484384",
+    "In a letter to his nephew and a long essay, Baldwin asks what America would have to face about itself before it could be free."
+   ],
+   [
+    "physical-304",
+    "Ellison’s nameless narrator lives underground, unseen by people who look at him and find only their own ideas."
+   ],
+   [
+    "physical-581",
+    "Pecola prays for blue eyes, and Morrison shows who taught a little girl that she needed them."
+   ],
+   [
+    "57640287",
+    "Two childhood friends from Chicago meet again as adults, one of them living as a white woman whose husband has no idea."
+   ],
+   [
+    "digital-235",
+    "Writing during the Algerian war, Fanon looks at what colonial rule does to the mind, and at the cost of undoing it."
+   ],
+   [
+    "20613761",
+    "Rankine collects the small daily moments in which a Black person is overlooked, mistaken or corrected, and lets them pile up."
+   ],
+   [
+    "395220",
+    "Lorde grows up in Harlem with Grenadian parents and finds her way to poetry and to the women she loves."
+   ],
+   [
+    "digital-228",
+    "Essays and speeches in which Lorde insists that race, gender and sexuality cannot be taken one at a time."
+   ],
+   [
+    "26876784",
+    "Ifemelu only becomes Black when she leaves Nigeria for the United States, and starts a blog about it."
+   ],
+   [
+    "54894313",
+    "Twelve characters, most of them Black British women, whose lives touch across a century."
+   ],
+   [
+    "ebook-1010",
+    "After years of explaining racism to people who would not listen, Eddo-Lodge writes the book that says it once and properly."
+   ],
+   [
+    "ebook-926",
+    "Jefferson remembers a childhood in Chicago’s Black elite, where privilege came with very strict rules."
+   ],
+   [
+    "ebook-2639",
+    "Sharpe looks at how slavery still shapes the present, and at the care that people find inside it."
+   ],
+   [
+    "ebook-1806",
+    "Hartman searches the archives for young Black women who were recorded only as problems, and imagines the lives they wanted."
+   ],
+   [
+    "ebook-1845",
+    "Laymon writes to his mother about weight, lies, violence and everything they never said to each other."
+   ],
+   [
+    "ebook-1266",
+    "Two young Black artists fall in love in London, in a city where being looked at is not the same as being seen."
+   ],
+   [
+    "physical-897",
+    "Wilkerson compares the United States with India and Nazi Germany, and argues that the word for its racial order is caste."
+   ],
+   [
+    "ebook-1528",
+    "Malcolm X tells Alex Haley how he became himself, several times over."
+   ],
+   [
+    "ebook-20",
+    "Hurston interviews Cudjo Lewis, one of the last survivors of the last known slave ship to reach the United States."
+   ],
+   [
+    "ebook-2253",
+    "The women of the Combahee River Collective look back on the statement that changed Black feminism."
+   ],
+   [
+    "ebook-2223",
+    "Strings traces the fear of fatness back to the history of race and the slave trade."
+   ],
+   [
+    "ebook-322",
+    "Essays on beauty, money and knowledge by a sociologist who has often been told that she is too much."
+   ],
+   [
+    "ebook-208",
+    "Als writes about race, desire and friendship through portraits that run from Flannery O’Connor to Michael Jackson."
+   ],
+   [
+    "52582112",
+    "Kiros takes Othello apart to ask what has been done with Black bodies on the stage and on the page."
+   ],
+   [
+    "55835966",
+    "Shire’s poems hold Somali mothers and daughters, migration and the body, often in the same line."
+   ],
+   [
+    "22237161",
+    "A Black farmer in Los Angeles brings back segregation to put his town on the map, in a satire that spares no one."
+   ],
+   [
+    "ebook-910",
+    "Busby gathers more than two hundred women writers of African descent from all over the world."
+   ]
+  ]
+ },
+ "brigate-rosse": {
+  "title": "Brigate rosse",
+  "intro": "The Red Brigades and Italy’s armed Seventies, told by those who joined, by those who lost someone and by those born later.",
+  "entries": [
+   [
+    "ebook-2602",
+    "From prison, Mario Moretti answers the questions of Carla Mosca and Rossana Rossanda about the group that he led and about the killing of Moro."
+   ],
+   [
+    "digital-217",
+    "Braghetti owned the flat where Aldo Moro was held, and remembers the fifty-five days spent on the other side of the wall."
+   ],
+   [
+    "physical-118",
+    "Balzerani, one of the leaders of the Red Brigades, goes back over her life in a book that is neither confession nor defence."
+   ],
+   [
+    "digital-008",
+    "Gallinari tells how the son of an Emilian farming family became one of the best-known members of the Red Brigades."
+   ],
+   [
+    "ebook-141",
+    "A Genoa professor and Dante scholar explains how he ended up in the Red Brigades, and what he found there."
+   ],
+   [
+    "49630353",
+    "Iovane invents Jacopo Varega, a young Milanese worker drawn into the Red Brigades, who decides to tell his story to a television journalist."
+   ],
+   [
+    "ebook-34",
+    "Palermo, 1978. Three eleven-year-olds are so fascinated by the language of the Red Brigades that they form a cell of their own."
+   ],
+   [
+    "digital-112",
+    "The lives of militants who died with a weapon in their hands, among them Mara Cagol and Walter Alasia."
+   ],
+   [
+    "ebook-1536",
+    "Tobagi was three when a left-wing armed group killed her father, a journalist, and as an adult she goes looking for him in his papers."
+   ],
+   [
+    "49333965",
+    "After her father’s death Barone finds the records of his trial, and discovers a doctor accused of belonging to an armed group."
+   ],
+   [
+    "ebook-1929",
+    "Milan, 1981. A magistrate who investigates an armed cell tries to understand the people who may want him dead."
+   ],
+   [
+    "physical-253",
+    "The life of Carlo Rivolta, the young reporter who covered the movement of 1977 and was lost to heroin soon after."
+   ],
+   [
+    "ebook-785",
+    "Balestrini and Moroni collect the voices, leaflets and songs of the movements from 1968 to 1977, so that the decade is more than its violence."
+   ],
+   [
+    "ebook-1182",
+    "Zavoli’s great television inquiry on paper, with former militants, victims and politicians all asked to explain themselves."
+   ],
+   [
+    "ebook-1117",
+    "Gotor follows one generation from the hopes of the late Sixties to the end of the armed struggle."
+   ],
+   [
+    "physical-257",
+    "Deaglio tells the decade year by year, with its bombs, its trials and its everyday news."
+   ],
+   [
+    "physical-256",
+    "The next volume of Deaglio’s chronicle opens in 1978, the year of Moro."
+   ]
+  ]
+ },
+ "chicana": {
+  "title": "Chicana",
+  "intro": "Mexican American women writing between two countries and two languages, with a few companions from the same border.",
+  "entries": [
+   [
+    "digital-023",
+    "Moraga and Anzaldúa bring together radical women of colour in the anthology that gave many of them a first home in print."
+   ],
+   [
+    "ebook-1900",
+    "Esperanza grows up in a Chicago neighbourhood that she wants to leave, and promises to come back for the others."
+   ],
+   [
+    "ebook-1480",
+    "Stories set on both sides of the Texas border, where women rewrite the legends that they were raised on."
+   ],
+   [
+    "ebook-2647",
+    "Every summer the Reyes family drives from Chicago to Mexico City, and Lala unpicks the stories behind her grandmother’s shawl."
+   ],
+   [
+    "34381333",
+    "Gurba grows up queer and mixed-race in California and writes about sexual violence with a humour that leaves no one comfortable."
+   ],
+   [
+    "ebook-2627",
+    "Gurba’s stories are full of Mexican grandmothers, ghosts and women who refuse to rest in peace."
+   ],
+   [
+    "digital-115",
+    "Denver and the American West as seen by Latina women with Indigenous roots, whose families were there long before the border."
+   ],
+   [
+    "ebook-1816",
+    "Published in 1885, one of the first novels in English by a Mexican American woman follows a Californio family as it loses its land."
+   ],
+   [
+    "ebook-1968",
+    "Mona Mireles, a perfect student, graduates into the 2008 crash and goes back to her parents’ house in Tucson."
+   ],
+   [
+    "ebook-2365",
+    "Hernández leaves Guatemala for Los Angeles as a child, and in poems and prose learns what was lost along the way."
+   ],
+   [
+    "ebook-1206",
+    "A philosopher in dialogue with Anzaldúa, Lugones thinks about moving between worlds and about the friendships that make it possible."
+   ],
+   [
+    "ebook-1537",
+    "In New Mexico a boy learns about good and evil from Ultima, the healer who comes to live with his family."
+   ],
+   [
+    "42181910",
+    "Baca writes in the voice of a Salvadoran mother who crosses the border and will not be separated from her son."
+   ],
+   [
+    "ebook-1016",
+    "The grandson of a Mexican immigrant, Cantú works for the Border Patrol and cannot leave behind what he saw there."
+   ]
+  ]
+ },
+ "between-languages": {
+  "title": "Between languages",
+  "intro": "Books that turn on translation, or that could only have been written by thinking hard about the language they are in.",
+  "entries": [
+   [
+    "227771562",
+    "Teenage boys in Oslo tell their story in a slang that mixes Norwegian with the languages of home, and the Italian version has to invent one of its own."
+   ],
+   [
+    "ebook-1585",
+    "Eight-year-old Ainhoa narrates in the Spanish of Afro-Ecuadorian Esmeraldas, full of music, and Marta Rota Nuñez has to keep the beat in Italian."
+   ],
+   [
+    "235926",
+    "Weinberger lines up many translations of one short Chinese poem and shows how each of them is a different poem."
+   ],
+   [
+    "46141216",
+    "De la Torre translates the same poem of hers again and again, each time by a different rule."
+   ],
+   [
+    "ebook-172",
+    "Kate Briggs, who translates Barthes, thinks slowly and generously about what it means to write someone else’s book."
+   ],
+   [
+    "ebook-898",
+    "Daniel Hahn kept a diary while translating a novel by Diamela Eltit, with every doubt left in."
+   ],
+   [
+    "55856548",
+    "Barton moves to Japan and retells the experience through fifty Japanese words that imitate sounds and feelings."
+   ],
+   [
+    "44009124",
+    "The daughter of two deaf parents, raised between Brooklyn and Basilicata, Durastanti makes a family story out of misunderstandings."
+   ],
+   [
+    "258086392",
+    "Eleven essays by a writer who is also a translator, named after the words that look alike in two languages and mean different things."
+   ],
+   [
+    "57467778",
+    "Paolo Prescher cannot bear dirty words and leaves bilingual Bolzano to look for a clean language in Berlin."
+   ],
+   [
+    "44097546",
+    "The last two speakers of a Patagonian language live in the same village and have not spoken to each other for years."
+   ],
+   [
+    "ebook-1661",
+    "Giartosio tells his life through alphabets, spelling and the grammar that he had to learn in order to say who he was."
+   ],
+   [
+    "ebook-2529",
+    "Meneghello goes back to the village of Malo through its dialect, because some things only exist in the words for them."
+   ],
+   [
+    "ebook-874",
+    "Kristof flees Hungary for Switzerland and has to start again in French, which she calls an enemy language."
+   ],
+   [
+    "ebook-1373",
+    "Canetti remembers the languages of his childhood, and the harsh months in which his mother taught him German."
+   ],
+   [
+    "ebook-1958",
+    "A man found without a memory in wartime Trieste is taken for a Finn, and tries to build himself a self out of Finnish."
+   ],
+   [
+    "ebook-2247",
+    "In Beirut, Aaliya translates one book a year into Arabic and puts each one away in a box without showing anyone."
+   ],
+   [
+    "ebook-2570",
+    "Eight translators meet in a forest house to work on a great author’s new novel, and then the author disappears."
+   ],
+   [
+    "198216855",
+    "Tawada follows a solitary reader of Paul Celan through Berlin, in sentences that take their words apart."
+   ],
+   [
+    "physical-197",
+    "Cha moves between English, French, Korean and silence to tell of her mother, of martyrs and of exile."
+   ],
+   [
+    "57945316",
+    "At an imagined Oxford, magic runs on what is lost in translation, and the empire runs on the magic."
+   ],
+   [
+    "ebook-2366",
+    "Sibylla raises her brilliant son on Greek, Japanese and Kurosawa, in a novel that teaches you to read along."
+   ],
+   [
+    "physical-642",
+    "Perlin follows six speakers of endangered languages through New York, which may be the most multilingual city there has ever been."
+   ],
+   [
+    "ebook-896",
+    "Sedivy, a linguist who has lived in several languages, writes about how words enter a life and how they leave it."
+   ],
+   [
+    "ebook-131",
+    "A linguist gets off the plane in the wrong city, where he cannot understand a single word and no one understands him."
+   ]
+  ]
+ },
+ "illness": {
+  "title": "Illness",
+  "intro": "What happens to a life, and to a sentence, when the body or the mind stops cooperating.",
+  "entries": [
+   [
+    "digital-176",
+    "Woolf wonders why illness has never taken its place beside love and war among the great subjects of literature."
+   ],
+   [
+    "ebook-2258",
+    "Sontag argues against the stories that we tell about cancer and AIDS, and against the blame hidden inside them."
+   ],
+   [
+    "ebook-156",
+    "Lorde writes through breast cancer and a mastectomy, and refuses to pretend that nothing has changed."
+   ],
+   [
+    "ebook-7",
+    "Diagnosed at forty-one, Boyer looks at breast cancer as an illness, an industry and a way of being looked at."
+   ],
+   [
+    "physical-905",
+    "A Hong Kong novelist loses a breast and writes a book that wanders through medicine, translation and swimming."
+   ],
+   [
+    "ebook-1679",
+    "As she is dying, the philosopher Gillian Rose writes a short and fierce book about love, and about refusing easy comfort."
+   ],
+   [
+    "36508441",
+    "Gleeson maps her life through what her body has gone through, from bones and blood to motherhood and grief."
+   ],
+   [
+    "ebook-8",
+    "Hattrick and their mother share an illness that doctors struggle to explain, and the book asks who gets to be believed."
+   ],
+   [
+    "40121993",
+    "Wang writes from inside schizoaffective disorder, with a precision that undoes most of what is said about it."
+   ],
+   [
+    "231472172",
+    "Pierantozzi describes the daily life of a mind under medication, in a language as exact as a dictionary."
+   ],
+   [
+    "45730454",
+    "A fever that will not go away turns out to be HIV, and sends Bazzi back to his childhood on the edge of Milan."
+   ],
+   [
+    "ebook-2213",
+    "Mannocchi, a war reporter, is told that she has multiple sclerosis and turns her attention to her own body and family."
+   ],
+   [
+    "ebook-1145",
+    "A writer goes blind at a party in New York, and her need of other people’s eyes becomes frightening."
+   ],
+   [
+    "physical-450",
+    "The Hungarian humorist Karinthy hears trains that are not there, and tells the story of his brain tumour almost as a comedy."
+   ],
+   [
+    "ebook-2721",
+    "Zorn, from a rich and silent Zurich family, believes that his cancer comes from everything he was taught not to say."
+   ],
+   [
+    "ebook-1815",
+    "Berto tells of his father, his neurosis and his analysis in long breathless sentences that are also very funny."
+   ],
+   [
+    "ebook-1280",
+    "Dapunt’s poems stay beside a mother who is losing her memory, and find a strange grace there."
+   ],
+   [
+    "ebook-2131",
+    "Ernaux visits her mother, who has Alzheimer’s, and writes down what she sees without softening it."
+   ],
+   [
+    "ebook-1332",
+    "De Beauvoir sits with her dying mother and is surprised by the strength of what she feels."
+   ],
+   [
+    "25399132",
+    "Ivan Ilyich has lived exactly as he should, and only while dying begins to ask whether it was a life."
+   ],
+   [
+    "57000160",
+    "Casey gives a voice to the women who were photographed and displayed as hysterics in a Paris hospital."
+   ],
+   [
+    "ebook-1176",
+    "Six of the twelve Galvin children were diagnosed with schizophrenia, and Kolker follows both the family and the science."
+   ],
+   [
+    "ebook-474",
+    "Shilts reconstructs the first years of AIDS in the United States, when many people knew and too few acted."
+   ],
+   [
+    "ebook-1486",
+    "Mukherjee writes the history of cancer as a biography, from ancient Egypt to the trials of his own patients."
+   ],
+   [
+    "digital-162",
+    "Disabled writers talk about their lives in their own words, and not as anyone’s inspiration."
+   ],
+   [
+    "ebook-357",
+    "Olstein lives with migraine and looks for company in philosophy, television and the trial of Joan of Arc."
+   ],
+   [
+    "ebook-2519",
+    "Grealy had cancer of the jaw as a child, and writes about growing up with a face that people stared at."
+   ]
+  ]
+ },
+ "religion": {
+  "title": "Religion",
+  "intro": "Believing, losing faith, leaving a community or staying in one to argue.",
+  "entries": [
+   [
+    "34849467",
+    "An old pastor in Iowa writes to the young son whom he will not see grow up, and blesses almost everything he looks at."
+   ],
+   [
+    "physical-748",
+    "Augustine tells God the story of his own life, and more or less invents autobiography along the way."
+   ],
+   [
+    "ebook-2587",
+    "Notes on attention, affliction and God by a philosopher who came close to the Church and chose to stay on its doorstep."
+   ],
+   [
+    "physical-158",
+    "Buber retells stories of the Hasidic masters to say that everyone has to start from where they are."
+   ],
+   [
+    "3858832",
+    "Three brothers, a murdered father, and the question of whether anything is forbidden if God does not exist."
+   ],
+   [
+    "ebook-353",
+    "A Portuguese priest in seventeenth-century Japan has to choose between his faith and the people being tortured because of it."
+   ],
+   [
+    "187181",
+    "Two Jewish boys in Brooklyn, one of them Hasidic, become friends over a baseball injury and the Talmud."
+   ],
+   [
+    "ebook-1214",
+    "A rabbi’s daughter goes back to Orthodox London for his funeral, and to the woman whom she used to love."
+   ],
+   [
+    "ebook-517",
+    "Lamya H reads the stories of the Quran as a queer Muslim woman, and finds people there who look like her."
+   ],
+   [
+    "54381002",
+    "Daas is a Muslim, a lesbian and the youngest daughter, and repeats her name at every chapter until all of it fits."
+   ],
+   [
+    "digital-204",
+    "Coocoo prays at the mosque with her best friend Nouf and is in love with someone she should not love, in a novel in verse."
+   ],
+   [
+    "ebook-2206",
+    "Khadra grows up Muslim in Indiana, and has to work out which parts of her faith really belong to her."
+   ],
+   [
+    "ebook-2363",
+    "The women of a remote Mennonite colony have two days to decide whether to stay, to fight or to leave."
+   ],
+   [
+    "ebook-428",
+    "Nomi lives in a Mennonite town where half of her family has disappeared, and keeps herself going with jokes."
+   ],
+   [
+    "35133922",
+    "Westover grows up in a survivalist Mormon family in Idaho and first enters a classroom at seventeen."
+   ],
+   [
+    "13549500",
+    "Winterson’s adoptive mother was a Pentecostal waiting for the end of the world, and did not plan to have a daughter like her."
+   ],
+   [
+    "ebook-2737",
+    "Lockwood goes back to live with her father, who is a Catholic priest with a wife, five children and several guitars."
+   ],
+   [
+    "ebook-1306",
+    "On his fourteenth birthday John kneels in a Harlem church while the sins of his whole family come back."
+   ],
+   [
+    "physical-613",
+    "O’Connor sends grace to people who do not want it, usually with some violence."
+   ],
+   [
+    "15792899",
+    "Szybist’s poems return again and again to the Annunciation, and find it in the most ordinary places."
+   ],
+   [
+    "ebook-4",
+    "Murgia, a believer and a feminist, asks whether it is possible to be a queer Christian, and answers yes."
+   ],
+   [
+    "ebook-2472",
+    "Murgia looks at how the image of Mary has been used to teach women what they should be."
+   ],
+   [
+    "ebook-2419",
+    "Adriana Zarri lived as a hermit in the Piedmont countryside, and writes of a solitude with its door open."
+   ],
+   [
+    "ebook-1429",
+    "Ginzburg reconstructs the universe of a sixteenth-century miller who told the Inquisition that the world was born like cheese."
+   ],
+   [
+    "digital-074",
+    "De Martino studies magic in the villages of Lucania, as a way of holding on when life itself feels at risk."
+   ],
+   [
+    "ebook-2162",
+    "In a novel written in the Sixties, a priest returns to a Rome that the pope has abandoned for the countryside."
+   ]
+  ]
+ },
+ "sexuality": {
+  "title": "Sexuality",
+  "intro": "Desire, consent, pleasure and work, and how hard it is to talk about any of them honestly.",
+  "entries": [
+   [
+    "56347680",
+    "Srinivasan asks uncomfortable questions about desire and politics, and does not pretend to settle them."
+   ],
+   [
+    "52514416",
+    "Angel argues that women should not have to know exactly what they want before they are allowed to be safe."
+   ],
+   [
+    "61889842",
+    "Barton talks to nineteen people about pornography, and most of them have never said these things aloud before."
+   ],
+   [
+    "42201100",
+    "Taddeo spent eight years with three American women in order to write about what they wanted and what it cost them."
+   ],
+   [
+    "40238708",
+    "Wiener reports on swingers, egg donation and polygamy, always with her own body in the story."
+   ],
+   [
+    "55824612",
+    "Cuter starts from #MeToo to ask what has happened to desire, in an essay that is not afraid of contradiction."
+   ],
+   [
+    "58678518",
+    "Eve has a girlfriend whom she loves, posts a picture online, and finds herself in an affair that troubles her politics."
+   ],
+   [
+    "41708558",
+    "Valduga writes about sex in strict traditional metre, and the discipline only makes it more shameless."
+   ],
+   [
+    "ebook-1218",
+    "For two years Ernaux does nothing but wait for a married man, and describes it without apologising."
+   ],
+   [
+    "6668351",
+    "In colonial Indochina a girl of fifteen crosses the Mekong and begins an affair that Duras spent her life rewriting."
+   ],
+   [
+    "ebook-2705",
+    "Nin wrote these stories for a collector who told her to leave out the poetry, and she did not obey."
+   ],
+   [
+    "1511451",
+    "Tondelli’s first stories run on drugs, music and sex between boys, and were seized for obscenity soon after they came out."
+   ],
+   [
+    "9701827",
+    "Paterlini lets Italian teenage boys who love boys speak for themselves, in a country that was not listening."
+   ],
+   [
+    "ebook-1031",
+    "An American teacher in Sofia moves between tenderness and violence, and Greenwell follows every shift."
+   ],
+   [
+    "physical-261",
+    "Delany remembers the porn cinemas of old Times Square, and the contact between strangers that vanished with them."
+   ],
+   [
+    "digital-233",
+    "Rubin’s essays ask who draws the line between good sex and bad sex, and what it protects."
+   ],
+   [
+    "digital-187",
+    "Preciado takes testosterone without a prescription and writes a diary of the experiment and a theory of it at once."
+   ],
+   [
+    "ebook-512",
+    "Springora was fourteen when a famous writer of about fifty chose her, and at last she puts him inside a book."
+   ],
+   [
+    "digital-047",
+    "Carter reads the Marquis de Sade to ask what pornography could tell women about power."
+   ],
+   [
+    "ebook-572",
+    "Carson begins with Sappho’s word for love, bittersweet, and follows desire along the gap between two people."
+   ],
+   [
+    "ebook-402",
+    "Chris falls for a man named Dick and writes him letters until he hardly matters any more."
+   ],
+   [
+    "ebook-1312",
+    "Chen explains what the world looks like to asexual people, and how much everyone else takes for granted."
+   ],
+   [
+    "ebook-974",
+    "Sekyiamah interviews women from across Africa and its diaspora about sex, freedom and everything in between."
+   ],
+   [
+    "ebook-2774",
+    "Two sex workers look at what different laws really do to the people they claim to protect."
+   ],
+   [
+    "digital-079",
+    "Nagoski uses the science of arousal to reassure readers that they are normal."
+   ],
+   [
+    "ebook-376",
+    "A therapist wonders why closeness so often puts out desire, and how couples might keep both."
+   ],
+   [
+    "ebook-674",
+    "The classic guide to loving more than one person with honesty and good manners."
    ]
   ]
  }
@@ -501,7 +1199,7 @@ function spotlightPage(rows){
  const current=spotlights[spotlightKey];
  const tabs=Object.entries(spotlights).map(([key,s],i)=>{
   const n=spotEntries(rows,key).length;
-  return '<button type="button" data-spotlight="'+key+'" aria-pressed="'+(key===spotlightKey)+'"><span>0'+(i+1)+'</span><strong>'+esc(s.title)+'</strong><small>'+n+(n===1?' book':' books')+'</small></button>';
+  return '<button type="button" data-spotlight="'+key+'" aria-pressed="'+(key===spotlightKey)+'"><span>'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(s.title)+'</strong><small>'+n+(n===1?' book':' books')+'</small></button>';
  }).join('');
  const entries=spotEntries(rows,spotlightKey);
  let index=0;
