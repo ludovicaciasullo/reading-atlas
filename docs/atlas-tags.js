@@ -226,6 +226,9 @@ function moodPortrait(arr,yrs){
 }
 // Theme clusters: group themes that share more books than their size alone predicts
 // (greedy modularity), lay out each group, then pack the groups without overlap.
+// The site's chart colours. A group keeps the colour of the themes it usually holds, so filters don't repaint it.
+const clusterInks=['#a34d55','#607d8b','#6f8664','#c19b50','#887b9a','#b46e52'],clusterGrey='#a3a39d';
+const themeHome={Amoroso:0,Desiderio:0,Femminismi:0,Indipendenza:0,'Complicità':0,Memoria:1,'Case e famiglie':1,'Libri e archivi':1,'Patrie e confini':1,Madri:1,Cicatrici:1,Margini:3,Dissenso:3,'Lavoro e denaro':3,Esistenza:2,Conoscenza:2,Solitudini:2,'Natura e altri animali':2,'Luoghi e paesaggi':2,Lettino:2,Corpi:2,Misteri:2};
 let clusterPartners=new Map();
 const bookCount=n=>n.toLocaleString('en-US')+(n===1?' book':' books');
 function themeClusters(nodes,links){
@@ -303,6 +306,8 @@ function themeNetwork(arr){
   const e=extent(items);items.forEach(x=>{x.x-=e.cx;x.y-=e.cy});
   return {items,x:0,y:0,hw:e.w/2+20,hh:e.h/2+18};
  });
+ const taken=new Set();
+ groups.flatMap(g=>g.items.length>1?clusterInks.map((_,i)=>({g,i,v:g.items.reduce((s,x)=>s+(themeHome[x.label]===i?x.count:0),0)})):[]).sort((a,b)=>b.v-a.v).forEach(({g,i})=>{if(!g.ink&&!taken.has(i)){taken.add(i);g.ink=clusterInks[i]}});
  const ties=[];
  for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){const n=links.reduce((s,l)=>s+((groups[i].items.includes(l.a)&&groups[j].items.includes(l.b))||(groups[j].items.includes(l.a)&&groups[i].items.includes(l.b))?l.n:0),0);if(n)ties.push([groups[i],groups[j],n])}
  const tieMax=Math.max(1,...ties.map(t=>t[2]));
@@ -312,9 +317,9 @@ function themeNetwork(arr){
  const shown=new Set(nodes.flatMap(x=>links.filter(l=>l.a===x||l.b===x).slice(0,2)));
  for(const l of links){if(shown.size>=40)break;shown.add(l)}
  const e=extent(groups),w=Math.max(e.w+8,phone?360:860),h=e.h+8;
- const lines=[...shown].sort((a,b)=>a.n-b.n).map(({a,b,n})=>{const same=a.group===b.group;return '<line data-a="'+esc(a.label)+'" data-b="'+esc(b.label)+'" x1="'+a.x.toFixed(1)+'" y1="'+(a.y-15).toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+(b.y-15).toFixed(1)+'" class="'+(same?'inside':'across')+'" stroke-width="'+(same?.9+2.8*n/linkMax:.8+2.4*n/linkMax).toFixed(2)+'"/>'}).join('');
+ const lines=[...shown].sort((a,b)=>a.n-b.n).map(({a,b,n})=>{const same=a.group===b.group;return '<line data-a="'+esc(a.label)+'" data-b="'+esc(b.label)+'" x1="'+a.x.toFixed(1)+'" y1="'+(a.y-15).toFixed(1)+'" x2="'+b.x.toFixed(1)+'" y2="'+(b.y-15).toFixed(1)+'" class="'+(same?'inside" style="stroke:'+(a.group.ink||clusterGrey):'across')+'" stroke-width="'+(same?.9+2.8*n/linkMax:.8+2.4*n/linkMax).toFixed(2)+'"/>'}).join('');
  const areas=groups.filter(g=>g.items.length>1).map(g=>{const l=(g.x-g.hw).toFixed(1),t=(g.y-g.hh).toFixed(1),w=(2*g.hw).toFixed(1);return '<rect class="cluster-area" x="'+l+'" y="'+t+'" width="'+w+'" height="'+(2*g.hh).toFixed(1)+'"/><rect class="cluster-rule" x="'+l+'" y="'+t+'" width="'+w+'" height="1.2"/>'}).join('');
- const marks=nodes.map(x=>'<g role="button" tabindex="0" class="network-node" data-filter="theme" data-value="'+esc(x.label)+'" data-theme-node="'+esc(x.label)+'" aria-label="'+esc(x.label+': '+bookCount(x.count)+'. '+partnerText(x.label))+'"><rect x="'+(x.x-x.hw).toFixed(1)+'" y="'+(x.y-x.hh).toFixed(1)+'" width="'+(2*x.hw).toFixed(1)+'" height="'+(2*x.hh).toFixed(1)+'" fill="transparent"/><circle cx="'+x.x.toFixed(1)+'" cy="'+(x.y-15).toFixed(1)+'" r="'+x.r.toFixed(1)+'"/><text x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+16).toFixed(1)+'" text-anchor="middle">'+esc(x.label)+'</text><text class="node-count" x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+30).toFixed(1)+'" text-anchor="middle">'+x.count+'</text></g>').join('');
+ const marks=nodes.map(x=>'<g role="button" tabindex="0" class="network-node" data-filter="theme" data-value="'+esc(x.label)+'" data-theme-node="'+esc(x.label)+'" aria-label="'+esc(x.label+': '+bookCount(x.count)+'. '+partnerText(x.label))+'"><rect x="'+(x.x-x.hw).toFixed(1)+'" y="'+(x.y-x.hh).toFixed(1)+'" width="'+(2*x.hw).toFixed(1)+'" height="'+(2*x.hh).toFixed(1)+'" fill="transparent"/><circle cx="'+x.x.toFixed(1)+'" cy="'+(x.y-15).toFixed(1)+'" r="'+x.r.toFixed(1)+'" style="fill:'+(x.group.ink||clusterGrey)+'"/><text x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+16).toFixed(1)+'" text-anchor="middle">'+esc(x.label)+'</text><text class="node-count" x="'+x.x.toFixed(1)+'" y="'+(x.y-15+x.r+30).toFixed(1)+'" text-anchor="middle">'+x.count+'</text></g>').join('');
  const rows=groups.flatMap(g=>[...g.items].sort((a,b)=>b.count-a.count)).map(x=>'<tr><th scope="row">'+esc(x.label)+'</th><td>'+x.count+'</td><td>'+(partners(x).slice(0,3).map(([y,n])=>esc(y.label)+' ('+n+')').join(', ')||'—')+'</td></tr>').join('');
  return '<svg class="tag-network" viewBox="'+[e.cx-w/2,e.cy-h/2,w,h].map(v=>v.toFixed(1)).join(' ')+'" role="group" aria-label="Themes grouped by how often they appear in the same book. Select a theme to filter the library.">'+areas+lines+marks+'</svg><p class="network-note" data-network-note>'+networkHint+'</p><details class="network-list"><summary>See it as a list</summary><table><thead><tr><th scope="col">Theme</th><th scope="col">Books</th><th scope="col">Most often with</th></tr></thead><tbody>'+rows+'</tbody></table></details>';
 }

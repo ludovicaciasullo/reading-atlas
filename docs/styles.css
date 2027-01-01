@@ -87,13 +87,10 @@ header nav{gap:clamp(12px,1.4vw,24px);min-width:0}
 .tag-network text{font-family:var(--display);font-size:13.5px;fill:var(--ink);font-weight:640;letter-spacing:-.015em;paint-order:stroke;stroke:var(--band);stroke-width:3.5px;stroke-linejoin:round}
 .tag-network .node-count{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.04em;fill:var(--muted)}
 .cluster-area{fill:var(--band)}.cluster-rule{fill:var(--ink)}
-.tag-network line.inside{stroke:var(--ink)}
 .tag-network line.across{stroke:#b9b9b3}
-.network-node circle{fill:var(--ink)}
 .tag-network line,.tag-network g{transition:opacity .15s}
 .tag-network.focused line:not(.on){opacity:.12}
-.tag-network.focused line.on{stroke:var(--accent)}
-.tag-network.focused g.on circle{fill:var(--accent)}
+.tag-network.focused line.across.on{stroke:#77776f}
 .tag-network.focused g:not(.on){opacity:.28}
 .network-node{cursor:pointer;outline:none}
 .network-node circle{stroke:var(--band);stroke-width:2.5px}
@@ -268,6 +265,15 @@ h1{font-size:clamp(40px,4.4vw,68px);line-height:1;letter-spacing:-.055em;font-we
 .hero #pageIntro{font-size:clamp(17px,1.4vw,21px);margin-top:12px;max-width:40em;color:#40403f}
 .year-stamp{border:0;padding:0}
 .year-stamp strong{font-size:clamp(20px,1.8vw,28px)}
+#searchBar{display:flex;align-items:center;margin:24px 0 10px;border:1.5px solid var(--ink);background:#fff}
+#searchBar[hidden]{display:none}
+#searchBar label{display:flex;align-items:center;gap:10px;padding:0 4px 0 18px;font-family:var(--mono);font-size:11px;letter-spacing:.045em;text-transform:uppercase;cursor:text}
+#searchBar svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+#searchBar input{flex:1;min-width:0;border:0;background:none;outline:none;font:500 19px/1.3 var(--display);letter-spacing:-.01em;color:var(--ink);padding:16px 16px 16px 10px;text-overflow:ellipsis}
+#searchBar input::placeholder{color:#70706d;opacity:1}
+#searchBar input::-webkit-search-cancel-button{filter:grayscale(1) brightness(.4);cursor:pointer}
+#searchBar:focus-within{box-shadow:0 0 0 2px var(--ink)}
+@media(max-width:760px){#searchBar{margin:18px 0 6px}#searchBar label{padding-left:14px}#searchBar label span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#searchBar input{font-size:17px;padding:14px 12px 14px 8px}}
 #inventoryBar{padding:14px 0;gap:22px}
 .filterbar{gap:14px;padding:16px 0}
 .filter-summary{margin-bottom:26px;font-size:10px}
