@@ -510,9 +510,6 @@ document.addEventListener('click',e=>{
 });
 
 function render(){
- if(tab==='overview'&&books.length){
-  $('heroBooks').innerHTML=books.filter(b=>hasRead(b)&&b.date&&atlasCoverHints[b.id]).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3).map(b=>'<button data-book="'+esc(b.id)+'" title="'+esc(b.title+' · '+b.author)+'"><img src="'+esc(atlasCoverHints[b.id].url)+'" alt="'+esc(b.title)+'"></button>').join('');
- }
  if(authorMapActive!==(tab==='world')){
    [placePick,otherPick]=[otherPick,placePick];
    [localPick,otherLocal]=[otherLocal,localPick];

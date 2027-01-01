@@ -252,16 +252,6 @@ h1{font-size:clamp(40px,4.4vw,68px);line-height:1;letter-spacing:-.055em;font-we
 .hero #pageIntro{font-size:clamp(17px,1.4vw,21px);margin-top:12px;max-width:40em;color:#40403f}
 .year-stamp{border:0;padding:0}
 .year-stamp strong{font-size:clamp(20px,1.8vw,28px)}
-#heroBooks{display:none}
-body[data-view=overview] .year-stamp{display:none}
-body[data-view=overview] .hero>div:first-child{flex:1}
-body[data-view=overview] #heroBooks:not(:empty){display:flex;align-items:center;justify-content:center;isolation:isolate;flex:0 0 30%;background:var(--band);padding:clamp(20px,2vw,32px) 0}
-#heroBooks button{width:30%;aspect-ratio:2/3;padding:0;border:0;background:none;position:relative;box-shadow:0 5px 16px #0002;transition:transform .25s}
-#heroBooks img{height:100%;width:100%;display:block;object-fit:cover}
-#heroBooks button:first-child{transform:rotate(-8deg);margin-right:-5%}
-#heroBooks button:nth-child(2){z-index:1;transform:translateY(-4%)}
-#heroBooks button:last-child{transform:rotate(8deg);margin-left:-5%}
-#heroBooks button:is(:hover,:focus-visible){z-index:2;transform:translateY(-6%) scale(1.06)}
 #inventoryBar{padding:14px 0;gap:22px}
 .filterbar{gap:14px;padding:16px 0}
 .filter-summary{margin-bottom:26px;font-size:10px}
@@ -304,8 +294,6 @@ body[data-view=overview] #heroBooks:not(:empty){display:flex;align-items:center;
 @media(max-width:760px){
  .hero{align-items:flex-start;flex-direction:column;gap:24px;padding:34px 0 26px}
  .hero h1{font-size:clamp(36px,9vw,52px)}
- body[data-view=overview] #heroBooks:not(:empty){width:100%;flex:auto;padding:22px 0}
- #heroBooks button{width:min(27%,110px)}
  .year-stamp{display:flex;gap:12px;align-items:baseline}
  .kicker{font-size:10px;margin-bottom:14px}
  #inventoryBar,.filterbar{gap:12px}
@@ -319,7 +307,6 @@ body[data-view=overview] #heroBooks:not(:empty){display:flex;align-items:center;
  .place-story strong{font-size:17px}
  .grid{row-gap:26px}
 }
-@media(prefers-reduced-motion:reduce){#heroBooks button{transition:none}}
 .outline:hover,.year-books .year-title:hover{background:var(--band)}
 .primary:hover{background:#383838}
 .bar-track{background:#ededeb;border-radius:0}
@@ -337,7 +324,6 @@ body .book-item .book-author{font:16px/1.25 var(--serif)}
 #literaryMap .geo-pin path{stroke:#333}
 #placeTrack .place-story small{font-family:var(--mono);overflow-wrap:anywhere}
 .author-map .map-list{margin-top:20px}
-#heroBooks:empty{display:none}
 
 
 /* Owner sign-in and save messages */
