@@ -45,7 +45,7 @@ function rebuildBooks(){
  const known=new Set(initial.map(b=>b.id));
  const added=Object.entries(edits).filter(([id,b])=>!known.has(id)&&b.title&&b.author).map(([id,b])=>normalize({...b,id}));
  const replaced=new Set(added.map(b=>b.inventoryId).filter(Boolean));
- books=[...initial.filter(b=>!replaced.has(b.id)).map(b=>Object.hasOwn(edits,b.id)?{...b,...edits[b.id]}:b),...added.filter(b=>!replaced.has(b.id))];
+ books=[...initial.filter(b=>!replaced.has(b.id)).map(b=>Object.hasOwn(edits,b.id)?{...b,...edits[b.id]}:b),...added.filter(b=>!replaced.has(b.id))].filter(b=>!b.mergedInto); // a duplicate merged into another record stays hidden
 }
 
 /* ---------- GitHub ---------- */
