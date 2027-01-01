@@ -113,7 +113,7 @@ function genreGroupedBars(arr,metric,maximum,format=fmt){
 }
 function taste(arr){let gs=count(arr,b=>b.genre),pg=pages(arr),mr=meanRating(arr),era=count(arr,b=>b.publication?(b.publication<1800?'Before 1800':b.publication<1900?'1800–1899':String(Math.floor(b.publication/10)*10)+'s'):'Unknown').sort((a,b)=>a[0].localeCompare(b[0])),gr=groups(arr,b=>b.genre),ratings=arr.filter(x=>x.rating&&x.pages),long=[...arr].filter(b=>b.pages).sort((a,b)=>b.pages-a.pages).slice(0,10),high=[...arr].filter(x=>x.rating>=4.5).sort((a,b)=>b.rating-a.rating||b.date.localeCompare(a.date)).slice(0,20),yr=yearly(arr);return '<div class="stats">'+stat(pg.length?fmt(Math.round(avg(pg))):'—','Average length','Pages')+stat(pg.length?fmt(Math.max(...pg)):'—','Longest book','Pages')+stat(pg.length?fmt(Math.min(...pg)):'—','Shortest book','Pages')+stat(fmt(arr.filter(b=>b.rating===5).length),'Five-star books','Personal rating')+stat(fmt(arr.filter(b=>b.review.trim()).length),'Reviewed books','My own writing')+'</div><div class="grid">'+card('Genres & literary form','Novels, short stories, and other literary forms.',genreGroupedBars(arr,books=>[books.length]))+card('Book length distribution','Edition page counts; missing counts excluded.',hist(lengthBins(arr),null,palette[2]))+card('Do longer books get higher ratings?','Each point is a book with known pages and a personal rating. Click a point to open the record.',canvasChart('scatter',ratings.map(b=>[b.pages,b.rating,b.title,gColor(b.genre),b.id]),{label:'Scatterplot of book pages versus personal star ratings',xMax:Math.ceil(Math.max(...pg,1)/100)*100}),'wide')+card('Average rating by genre','Only rated books; 5-star scale.',genreGroupedBars(arr,books=>[meanRating(books),books.filter(b=>b.rating).length+' rated'],5,v=>v.toFixed(2)),'narrow')+card('Pages by genre','Total page volume.',genreGroupedBars(arr,books=>[sum(pages(books))]))+card('Mean length by genre','Average page count among books with known length.',genreGroupedBars(arr,books=>[avg(pages(books))],null,v=>fmt(Math.round(v))))+card('Original publication period','',publicationTimeline(arr),'wide')+card('Rating over time','Average of ratings given to books finished that year; excludes unrated.',bars(yr.map(([y])=>[y,meanRating(arr.filter(x=>year(x)===y))]).filter(x=>x[1]!==null),'year',palette[1],5,v=>v.toFixed(2)),'narrow')+card('Review habit','Number of reviewed books by reading year.',hist(yr.map(([y])=>[y,arr.filter(x=>year(x)===y&&x.review.trim()).length]),'year',palette[3]))+card('Review coverage','Share of finished books with a written review, by year.',bars(yr.map(([y,n])=>[y,pct(arr.filter(x=>year(x)===y&&x.review.trim()).length,n)]),'year',palette[3],100,v=>v+'%'))+'</div>'+section('Longest reads')+'<div class="book-strip">'+long.map(bookCard).join('')+'</div>'+section('Five-star shelf')+'<div class="book-strip">'+(high.length?high.map(bookCard).join(''):empty('No five-star books in this selection.'))+'</div>'}
 function library(arr){const sorted=[...arr].sort((a,b)=>{if(sort==='title')return a.title.localeCompare(b.title);if(sort==='author')return a.author.localeCompare(b.author);if(sort==='rating')return (b.rating||0)-(a.rating||0)||b.date.localeCompare(a.date);if(sort==='pages')return (b.pages||0)-(a.pages||0);if(sort==='old')return a.date.localeCompare(b.date);return b.date.localeCompare(a.date)});const size=30;page=Math.max(0,Math.min(page,Math.max(0,Math.ceil(sorted.length/size)-1)));const visible=sorted.slice(page*size,(page+1)*size);return '<div class="library-tools"><div><strong>'+fmt(arr.length)+(arr.length===1?' book':' books')+'</strong> <span class="muted">Select a book to read or edit its record.</span></div><div class="shelf-switch"><button class="small outline '+(libraryMode==='covers'?'selected':'')+'" data-library-mode="covers">Covers</button><button class="small outline '+(libraryMode==='table'?'selected':'')+'" data-library-mode="table">Table</button></div><label>Sort by <select id="sort"><option value="date-desc">Most recent</option><option value="old">Oldest read</option><option value="title">Title</option><option value="author">Author</option><option value="rating">Rating</option><option value="pages">Page count</option></select></label></div>'+(visible.length?(libraryMode==='covers'?'<div class="shelf-grid">'+visible.map(bookCard).join('')+'</div>':'<div class="table-wrap"><table><thead><tr><th>Book & author</th><th>Read date</th><th>Pages</th><th>Rating</th><th>Genre</th><th>Countries</th><th>Original language</th><th>Translator</th><th>Themes &amp; moods</th><th>Review</th></tr></thead><tbody>'+visible.map(b=>'<tr data-book="'+esc(b.id)+'" tabindex="0"><td><div class="table-book">'+coverMarkup(b,0)+'<div><span class="title">'+esc(b.title)+'</span><span class="author">'+esc(b.author)+'</span>'+inventoryMark(b)+'</div></div></td><td>'+esc(b.date||'—')+'</td><td>'+esc(b.pages||'—')+'</td><td style="color:#993d4a;white-space:nowrap">'+esc(b.rating?b.rating+' ★':'—')+'</td><td>'+esc(b.genre||'Unknown')+'</td><td>'+esc((b.countries||[]).join(', ')||'Unknown')+'</td><td>'+esc(b.language||'Unknown')+'</td><td>'+esc(b.translator||'—')+'</td><td><div class="book-tags">'+(tagChips(b)||'—')+'</div></td><td>'+(b.review.trim()?'Written':'—')+'</td></tr>').join('')+'</tbody></table></div>')+'<div class="page-control"><button class="small outline" data-page="-1" '+(page===0?'disabled':'')+'>Previous</button><span>Page '+(page+1)+' of '+Math.max(1,Math.ceil(sorted.length/size))+'</span><button class="small outline" data-page="1" '+((page+1)*size>=sorted.length?'disabled':'')+'>Next</button></div>':empty('No books match these filters.'))}
-function metadata(arr){const n=arr.length,fields=[['Reading date',arr.filter(b=>b.date).length],['Number of pages',arr.filter(b=>b.pages).length],['Personal rating',arr.filter(b=>b.rating).length],['Written review',arr.filter(b=>b.review.trim()).length],['Assigned genre (draft)',arr.filter(b=>b.genre&&b.genre!=='Unknown').length],['Author geography (draft)',arr.filter(b=>b.countries?.length).length],['Original language (draft)',arr.filter(b=>b.language&&b.language!=='Unknown').length],['Edition language (draft)',arr.filter(b=>b.editionLanguage).length],['Original publication year',arr.filter(b=>b.publication>0).length],['Saved cover art',arr.filter(b=>safeCoverURL(b.coverUrl)||typeof atlasCoverHints!=='undefined'&&atlasCoverHints[String(b.id)]).length],['Translator recorded (all books)',arr.filter(b=>b.translator).length]];const incomplete=arr.filter(b=>enrichmentIssues(b).length);return '<div class="grid">'+card('Data completeness','Share of the selected records with a populated field.',fields.map(([f,v])=>'<div class="quality-row"><span>'+esc(f)+'</span><div class="track"><div style="width:'+pct(v,n)+'%"></div></div><strong>'+fmt(v)+'/'+fmt(n)+'</strong></div>').join(''),'wide')+card('Update & back up','Import a fresh Goodreads export, download all enriched fields, or restore a personal backup. Edits are saved to the site itself.','<div class="actions"><button id="importBtn" class="primary">Import CSV / JSON</button><button id="exportCsv" class="outline">Export CSV</button><button id="exportJson" class="outline">Backup JSON</button></div><ul class="meta-list"><li>Import keeps only completed books and matches Goodreads Book IDs.</li><li>Goodreads imports update shelf facts; existing enrichment is retained for matched records.</li><li>JSON backups include edits and reviews.</li><li>My edits are saved permanently and show on every device. Saving needs the owner sign-in at the bottom of the page.</li></ul>','narrow')+card('Genre taxonomy','The mutually exclusive primary categories used by these charts.','<ul class="meta-list">'+genres.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul><div class="muted">Novellas are grouped with novels; individual short stories and collections share Short Stories. Literary non-fiction includes memoir, biography-in-prose, literary essay collections, and narrative reportage. Essays & general non-fiction covers analytical essays and other non-literary works; graphic books use Graphic novels. Hybrid works use the best-fit primary category.</div>')+card('Enrichment queue','Books with missing country, language, genre or translator where a translated edition is identified.','<p><strong>'+fmt(incomplete.length)+'</strong> books in the current selection need at least one field.</p><div class="bar-list">'+incomplete.map(b=>'<button class="outline queue-item" data-book="'+esc(b.id)+'"><span><strong>'+esc(b.title)+'</strong><small>'+esc(b.author)+'</small></span><span class="queue-issues">'+esc(enrichmentIssues(b).join(' · '))+'</span></button>').join('')+'</div>')+'</div>'}
+function metadata(arr){const n=arr.length,fields=[['Reading date',arr.filter(b=>b.date).length],['Number of pages',arr.filter(b=>b.pages).length],['Personal rating',arr.filter(b=>b.rating).length],['Written review',arr.filter(b=>b.review.trim()).length],['Assigned genre (draft)',arr.filter(b=>b.genre&&b.genre!=='Unknown').length],['Author geography (draft)',arr.filter(b=>b.countries?.length).length],['Original language (draft)',arr.filter(b=>b.language&&b.language!=='Unknown').length],['Edition language (draft)',arr.filter(b=>b.editionLanguage).length],['Original publication year',arr.filter(b=>b.publication>0).length],['Saved cover art',arr.filter(b=>safeCoverURL(b.coverUrl)||typeof atlasCoverHints!=='undefined'&&atlasCoverHints[String(b.id)]).length],['Translator recorded (all books)',arr.filter(b=>b.translator).length],['User-reviewed metadata',arr.filter(b=>b.metadataStatus==='Reviewed').length]];const incomplete=arr.filter(b=>enrichmentIssues(b).length);return '<div class="grid">'+card('Data completeness','Share of the selected records with a populated field.',fields.map(([f,v])=>'<div class="quality-row"><span>'+esc(f)+'</span><div class="track"><div style="width:'+pct(v,n)+'%"></div></div><strong>'+fmt(v)+'/'+fmt(n)+'</strong></div>').join(''),'wide')+card('Update & back up','Import a fresh Goodreads export, download all enriched fields, or restore a personal backup. Edits are saved to the site itself.','<div class="actions"><button id="importBtn" class="primary">Import CSV / JSON</button><button id="exportCsv" class="outline">Export CSV</button><button id="exportJson" class="outline">Backup JSON</button></div><ul class="meta-list"><li>Import keeps only completed books and matches Goodreads Book IDs.</li><li>Goodreads imports update shelf facts; existing enrichment is retained for matched records.</li><li>JSON backups include edits and reviews.</li><li>My edits are saved permanently and show on every device. Saving needs the owner sign-in at the bottom of the page.</li></ul>','narrow')+card('Genre taxonomy','The mutually exclusive primary categories used by these charts.','<ul class="meta-list">'+genres.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ul><div class="muted">Novellas are grouped with novels; individual short stories and collections share Short Stories. Literary non-fiction includes memoir, biography-in-prose, literary essay collections, and narrative reportage. Essays & general non-fiction covers analytical essays and other non-literary works; graphic books use Graphic novels. Hybrid works use the best-fit primary category.</div>')+card('Enrichment queue','Books with missing country, language, genre or translator where a translated edition is identified.','<p><strong>'+fmt(incomplete.length)+'</strong> books in the current selection need at least one field.</p><div class="bar-list">'+incomplete.map(b=>'<button class="outline queue-item" data-book="'+esc(b.id)+'"><span><strong>'+esc(b.title)+'</strong><small>'+esc(b.author)+'</small></span><span class="queue-issues">'+esc(enrichmentIssues(b).join(' · '))+'</span></button>').join('')+'</div>')+'</div>'}
 let authorMapActive=false,otherPick='',otherLocal='',otherView=[0,-34,1000,500];
 const spotlights={
  "motherhood": {
@@ -163,6 +163,46 @@ const spotlights={
    [
     "physical-817",
     "Swinth traces campaigns for childcare, parental leave and a working life that could accommodate motherhood."
+   ],
+   [
+    "ebook-540",
+    "Cusk measures the distance between the writer who could once close a door and the mother whose time belongs to a baby."
+   ],
+   [
+    "ebook-466",
+    "Galchen keeps lists, collects literary babies and watches her own daughter change what she notices when she reads."
+   ],
+   [
+    "ebook-2760",
+    "Rich draws on her journals as a young mother to separate the experience of raising children from the institution that tells women how to do it."
+   ],
+   [
+    "ebook-578",
+    "The women Donath interviews describe loving their children and wishing they had never become mothers."
+   ],
+   [
+    "ebook-1003",
+    "Gasperetti looks at the stories told about women without children and asks why they’re so often expected to explain themselves."
+   ],
+   [
+    "ebook-115",
+    "Rose asks why mothers are expected to repair the very social problems they’re blamed for creating."
+   ],
+   [
+    "ebook-2842",
+    "Hiring other women to look after her children so she can write, Stack begins to ask who looks after theirs."
+   ],
+   [
+    "ebook-2151",
+    "On walks with her two young daughters, Zambreno finds a way to keep writing in the hours she spends caring for them."
+   ],
+   [
+    "ebook-2811",
+    "Jones follows the changes in her own mind and body into the science of what happens to a woman when she becomes a mother."
+   ],
+   [
+    "ebook-1038",
+    "From pregnancy apps to targeted ads, Hess tracks how much of her experience of having a baby is shaped by what appears on her screen."
    ]
   ]
  },
@@ -195,6 +235,30 @@ const spotlights={
     "Mhairi moves to a Scottish island to write the life of its late poet, Grigor McWatt. Her journals tell the parallel story of trying to make a home there with her daughter."
    ],
    [
+    "ebook-198",
+    "Trying to write a short entry on Barbara Loden, Léger follows the trail of her film Wanda back to her own mother’s marriage."
+   ],
+   [
+    "ebook-1783",
+    "Following the traces of Egyptian novelist Enayat al-Zayyat through Cairo, Mersal revisits her own beginnings as a writer in the city."
+   ],
+   [
+    "ebook-1903",
+    "In remembering his friends Rocco Carbone and Pia Pera, Trevi sketches the young writer he was in their company."
+   ],
+   [
+    "digital-243",
+    "Trying to write about Hervé Guibert’s diaries and fiction, Zambreno borrows his methods to record her own pregnancy and the daily interruptions of illness and care."
+   ],
+   [
+    "ebook-1211",
+    "The lives of women remembered as the wives of famous writers give Zambreno a language for the tensions between her own marriage and her work."
+   ],
+   [
+    "ebook-1811",
+    "Laing travels across America in the footsteps of six writers who drank, returning along the way to the alcoholism she grew up around."
+   ],
+   [
     "49333965",
     "Barone investigates her father’s political past in Turin and revisits what it was like to grow up with so many gaps in his story."
    ],
@@ -205,6 +269,10 @@ const spotlights={
    [
     "101453",
     "Nelson pieces together her aunt Jane’s life through poems and documents, asking how a murder before her birth shaped her own fears."
+   ],
+   [
+    "ebook-2369",
+    "When a man goes on trial for her aunt Jane’s murder, Nelson returns to the family history she thought she’d finished writing."
    ],
    [
     "physical-186",
@@ -221,6 +289,14 @@ const spotlights={
    [
     "physical-515",
     "Manzini returns to her anarchist father’s life in exile and to the girl who could not always stand by him."
+   ],
+   [
+    "ebook-1445",
+    "Hunt reads the unfinished novel her father left behind, threading her memories of him through its pages."
+   ],
+   [
+    "ebook-713",
+    "Reading the journals of her father, the poet Steve Abbott, Alysia revisits the San Francisco childhood the two of them shared."
    ]
   ]
  }
@@ -301,9 +377,9 @@ function render(){
  chartIndex=0;canvasJobs=[];const [heading,intro]=tabInfo[tab];$('pageTitle').innerHTML=esc(heading.replace(/\.$/,''))+'<span>.</span>';$('pageIntro').textContent=intro;$('pageIntro').hidden=!intro;let yrs=[...new Set(filtered.map(year).filter(y=>y!=='Undated'))].sort();$('period').textContent=yrs.length?yrs.length===1?yrs[0]:yrs[0]+'–'+yrs.at(-1):'No dates';inventorySummary(filtered);q('.year-stamp').hidden=tab==='spotlights';q('.filterbar').hidden=tab==='archive';q('.filter-summary').hidden=tab==='archive';if(tab==='archive')$('period').textContent='2021–2024';qa('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const beyond=filtered.length?'':outsideResults();$('content').innerHTML=beyond||({spotlights:spotlightPage,overview:selectionOverview,world,places:placesPage,taste,library,metadata,themes:themesPage,archive}[tab])(allMatching);if(tab==='overview'&&!beyond)q('.hero .kicker').textContent+=' · '+$('period').textContent;
  if(beyond)$('showMatches').onclick=showMatches;if($('sort')){$('sort').value=sort;$('sort').onchange=e=>{sort=e.target.value;page=0;render()}}requestAnimationFrame(()=>canvasJobs.forEach(drawCanvas));initPlaces();initCovers($('content'))}
 function openEditor(id,fresh){const b=fresh||books.find(x=>String(x.id)===String(id));if(!b)return;editing=b.id;editNew=!!fresh;q('#editor .kicker').textContent=fresh?'NEW BOOK':'BOOK RECORD';$('editSave').textContent=fresh?'Add book':'Save changes';$('removeBook').hidden=!!fresh||!b.id.startsWith('added-');$('goodreadsLink').hidden=b.id.startsWith('added-');editBase=structuredClone(b);say('editMsg','');$('editTitle').textContent=fresh?'Add a book':b.title;$('editAuthor').textContent=b.author;$('goodreadsLink').href=safeUrl(b.sourceUrl);const field=(label,key,type='text',val=b[key]??'')=>'<label>'+esc(label)+'<input id="edit-'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' value="'+esc(val)+'"></label>';const sel=(label,key,opts)=>'<label>'+esc(label)+'<select id="edit-'+key+'">'+opts.map(v=>'<option value="'+esc(v)+'" '+(v===b[key]?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';
-$('editFields').innerHTML=field('Title','title')+field('Author','author')+sel('Reading status','readingStatus',['Read','Unread'])+field('Date read','date','date')+field('Pages','pages','number')+field('My rating (0–5)','rating','number')+field('Original publication year','publication','number')+sel('Genre','genre',[...new Set([...genres,b.genre||'Unknown'])])+field('Author countries (separate with ; )','countries','text',(b.countries||[]).join('; '))+field('Original language','language')+field('Edition language','editionLanguage')+field('Translator(s), separate with ;','translator')+sel('Translation status','translation',['Unknown','Translated','Original language'])+field('Publisher','publisher')+field('Edition year','editionYear','number')+field('Cover image URL (optional override)','coverUrl');
+$('editFields').innerHTML=field('Title','title')+field('Author','author')+sel('Reading status','readingStatus',['Read','Unread'])+field('Date read','date','date')+field('Pages','pages','number')+field('My rating (0–5)','rating','number')+field('Original publication year','publication','number')+sel('Genre','genre',[...new Set([...genres,b.genre||'Unknown'])])+field('Author countries (separate with ; )','countries','text',(b.countries||[]).join('; '))+field('Original language','language')+field('Edition language','editionLanguage')+field('Translator(s), separate with ;','translator')+sel('Translation status','translation',['Unknown','Translated','Original language'])+sel('Literary metadata','metadataStatus',['Draft','Reviewed'])+field('Publisher','publisher')+field('Edition year','editionYear','number')+field('Cover image URL (optional override)','coverUrl');
 showInventory(b);$('editTags').innerHTML=placeEditor(b)+tagEditor(b);b.places.forEach(addPlaceRow);$('addPlace').onclick=()=>addPlaceRow();$('editReview').value=b.review||'';$('editNote').value=b.metadataNote||'';$('editCover').innerHTML=fresh?'':coverMarkup(b,0);$('contributors').textContent=b.id.startsWith('added-')?'':b.additional?'Goodreads additional contributors (not necessarily translators): '+b.additional:'No additional contributors listed in the export.';$('editor').showModal();$('editor').scrollTop=0;initCovers($('editor'))}
-$('editForm').onsubmit=async e=>{e?.preventDefault();if(saving||!editBase)return;const base=editBase,fresh=editNew,b=structuredClone(base);const value=k=>$('edit-'+k).value.trim(), n=k=>value(k)===''?null:Number(value(k));let rating=n('rating');if(rating!==null&&(rating<0||rating>5)){say('editMsg','Rating must be between 0 and 5.',1);return}if(!value('title')||!value('author')){say('editMsg','Title and author are required.',1);return}if(fresh&&books.some(x=>coverNorm(x.title)===coverNorm(value('title'))&&coverNorm(x.author)===coverNorm(value('author')))&&!confirm('This book is already in the atlas. Add it a second time? To edit the existing one, cancel and search for it with Collection set to All books.'))return;const places=readPlaces();if(!places||!saveInventory(b))return;b.places=places;for(const k of ['title','author','date','genre','language','editionLanguage','translator','translation','publisher','coverUrl'])b[k]=value(k);b.countries=listify(value('countries'));b.pages=n('pages');b.rating=rating||null;b.publication=n('publication');b.editionYear=n('editionYear');b.review=$('editReview').value;b.metadataNote=$('editNote').value;saveTagEditor(b);bookTypography(b);
+$('editForm').onsubmit=async e=>{e?.preventDefault();if(saving||!editBase)return;const base=editBase,fresh=editNew,b=structuredClone(base);const value=k=>$('edit-'+k).value.trim(), n=k=>value(k)===''?null:Number(value(k));let rating=n('rating');if(rating!==null&&(rating<0||rating>5)){say('editMsg','Rating must be between 0 and 5.',1);return}if(!value('title')||!value('author')){say('editMsg','Title and author are required.',1);return}if(fresh&&books.some(x=>coverNorm(x.title)===coverNorm(value('title'))&&coverNorm(x.author)===coverNorm(value('author')))&&!confirm('This book is already in the atlas. Add it a second time? To edit the existing one, cancel and search for it with Collection set to All books.'))return;const places=readPlaces();if(!places||!saveInventory(b))return;b.places=places;for(const k of ['title','author','date','genre','language','editionLanguage','translator','translation','metadataStatus','publisher','coverUrl'])b[k]=value(k);b.countries=listify(value('countries'));b.pages=n('pages');b.rating=rating||null;b.publication=n('publication');b.editionYear=n('editionYear');b.review=$('editReview').value;b.metadataNote=$('editNote').value;saveTagEditor(b);bookTypography(b);
  if(!token)return signIn(()=>$('editForm').onsubmit());
  const button=q('button[type=submit]',$('editForm'));
  saving=button.disabled=true;say('editMsg','Saving…');
@@ -318,7 +394,7 @@ $('editForm').onsubmit=async e=>{e?.preventDefault();if(saving||!editBase)return
 };
 $('close').onclick=()=>$('editor').close();
 function downloadText(name,txt,type){let blob=new Blob([txt],{type}),url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportCSV(){const keys=['id','title','author','readingStatus','owned','digitalFormat','copies','date','pages','rating','genre','countries','language','editionLanguage','translator','translation','publication','editionYear','publisher','binding','isbn','readCount','additional','review','metadataNote','sourceUrl','coverUrl','places','themes','moods'];const csvField=v=>{let str=Array.isArray(v)?v.join('; '):String(v??'');return '"'+str.replaceAll('"','""')+'"'};downloadText('reading_atlas.csv',[keys.join(','),...books.map(b=>keys.map(k=>csvField(k==='owned'?(b.copies.length||digitalOwned(b)?'Yes':'No'):k==='copies'?b.copies.map(c=>[c.title,c.location,c.owner].join(' · ')):k==='places'?b.places.map(([key,name])=>[name,placeLabel(key)].filter(Boolean).join(', ')):b[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8')}
+function exportCSV(){const keys=['id','title','author','readingStatus','owned','digitalFormat','copies','date','pages','rating','genre','countries','language','editionLanguage','translator','translation','publication','editionYear','publisher','binding','isbn','readCount','additional','review','metadataStatus','metadataNote','sourceUrl','coverUrl','places','themes','moods','tagStatus'];const csvField=v=>{let str=Array.isArray(v)?v.join('; '):String(v??'');return '"'+str.replaceAll('"','""')+'"'};downloadText('reading_atlas.csv',[keys.join(','),...books.map(b=>keys.map(k=>csvField(k==='owned'?(b.copies.length||digitalOwned(b)?'Yes':'No'):k==='copies'?b.copies.map(c=>[c.title,c.location,c.owner].join(' · ')):k==='places'?b.places.map(([key,name])=>[name,placeLabel(key)].filter(Boolean).join(', ')):b[k])).join(','))].join('\r\n'),'text/csv;charset=utf-8')}
 function exportJSON(){downloadText('reading_atlas_backup.json',JSON.stringify(books,null,2),'application/json')}
 function parseCSV(txt){let rows=[],row=[],cell='',quoted=false;for(let i=0;i<txt.length;i++){let ch=txt[i];if(quoted){if(ch==='"'){if(txt[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=ch}else if(ch==='"')quoted=true;else if(ch===','){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell);rows.push(row);row=[];cell=''}else if(ch!=='\r')cell+=ch}if(cell||row.length){row.push(cell);rows.push(row)}let head=rows.shift().map(s=>s.replace(/^\uFEFF/,'').trim());return rows.filter(r=>r.length===head.length).map(r=>Object.fromEntries(head.map((h,i)=>[h,r[i]])))}
 // Keep URLs intact, including apostrophes inside links in reviews.
