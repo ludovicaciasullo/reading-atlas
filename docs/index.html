@@ -1,5 +1,45 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reading diary — Ludovica’s library</title><meta name="description" content="Ludovica’s reading diary: books read and owned, where they come from and where they are set."><link rel="stylesheet" href="./styles.css?v=79"><style>
+/* Reading diary — masthead, shelf and figures */
+header .brand{border:0;border-radius:0;padding:7px 0}
+.brand .brand-name{font:650 23px/1 var(--serif);letter-spacing:-.045em;text-transform:none}
+header nav button,#exportTop,#addBook{font:500 14px/1.3 var(--display);letter-spacing:0;text-transform:none}
+header nav button.active{font-weight:700}
+#exportTop{border:0;text-decoration:underline;text-underline-offset:4px}
+#addBook{border-radius:2px}
+.hero{padding:clamp(24px,2.6vw,42px) 0;align-items:baseline}
+.hero h1{font:450 clamp(48px,5.2vw,86px)/1 var(--serif);letter-spacing:-.055em}
+.hero #pageIntro{margin-top:7px;font:400 clamp(16px,1.25vw,19px)/1.4 var(--display);color:#555551}
+.year-stamp strong{font:450 13px/1.4 var(--mono);letter-spacing:.025em}
+#searchBar{margin:4px 0 0;border:0;border-bottom:1px solid var(--line)}
+#searchBar label{padding-left:1px}
+#searchBar input{padding-block:12px;font-weight:400}
+#searchBar:focus-within{box-shadow:0 1px var(--ink);border-color:var(--ink)}
+#inventoryBar,.filterbar{padding-block:12px}
+.filter-summary{margin-bottom:22px}
+.shelf-grid{grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:36px 22px}
+body .book-item .book-title,.spot-body>strong,.review-card h3{font:550 21px/1.12 var(--serif);letter-spacing:-.025em}
+body .book-item .book-author,.spot-author{font:400 14px/1.35 var(--display);color:#555551}
+.book-item:is(:hover,:focus-visible) .book-title{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.stats{background:none;margin-inline:0;padding:20px 0;border-block:1px solid var(--ink)}
+.stat .num{font:450 clamp(34px,3.5vw,58px)/1 var(--serif);letter-spacing:-.045em;margin-bottom:5px}
+.card h2,.section-title h2{font-weight:620;letter-spacing:-.04em}
+@media(max-width:760px){
+ .hero{gap:9px;padding:22px 0 16px}
+ .hero h1{font-size:clamp(38px,10vw,58px)}
+ .year-stamp strong{font-size:11px}
+ .shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
+ body .book-item .book-title{font-size:19px}
+ .stats{row-gap:18px}
+ .head-actions{gap:10px}
+ #addBook{padding:9px}
+ .brand .brand-name{font-size:21px}
+}
+@media(max-width:370px){
+ .head-actions{gap:7px}
+ #addBook,#exportTop{font-size:12px}
+ .brand .brand-name{font-size:18px}
+}
 button.brand{background:transparent;color:inherit}
 button.brand:hover,button.brand:focus-visible{color:var(--berry)}
 .quality-row{grid-template-columns:minmax(125px,1.15fr) minmax(40px,2fr) max-content;gap:14px;font-variant-numeric:tabular-nums}
