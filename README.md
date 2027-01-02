@@ -2,7 +2,7 @@
 
 [Explore the reading diary](https://ludovicaciasullo.github.io/reading-atlas/)
 
-My personal library and reading history, with maps of author affiliations and literary settings, filters for themes and moods, and curated spotlights.
+My personal library and reading history, with maps of where authors come from and literary settings, filters for themes and moods, and curated spotlights.
 
 ## Explore the collection
 
