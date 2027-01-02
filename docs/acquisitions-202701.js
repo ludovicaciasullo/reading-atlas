@@ -30,5 +30,5 @@
   const alias=original?.[1] || (record.title==='Martyr!'?'Martire!':'');
   if(alias) ebookAliases[record.id]=[...new Set([...(ebookAliases[record.id]||[]),alias])];
  }
- Object.assign(centers,{'Küsnacht':[8.58,47.32],Bollingen:[8.9,47.22],Zurich:[8.54,47.38],Tehran:[51.39,35.69],Delhi:[77.21,28.61],'Mérignac':[-0.65,44.84],Norwich:[1.3,52.63],'El Paso':[-106.49,31.76],'Ciudad Juárez':[-106.49,31.74],Baltimore:[-76.61,39.29],Oakland:[-122.27,37.8],Cork:[-8.47,51.9]});
+ Object.assign(centers,{'Küsnacht':[8.58,47.32],Bollingen:[8.9,47.22],Zurich:[8.54,47.38],Tehran:[51.39,35.69],Delhi:[77.21,28.61],'Mérignac':[-0.65,44.84],Norwich:[1.3,52.63],'El Paso':[-106.49,31.76],'Ciudad Juárez':[-106.49,31.74],Baltimore:[-76.61,39.29],Oakland:[-122.27,37.8],Cork:[-8.47,51.9],Recanati:[13.55,43.4],'Buenos Aires':[-58.38,-34.6]});
 }
